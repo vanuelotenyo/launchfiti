@@ -1,0 +1,5 @@
+import { notFound, redirect } from 'next/navigation'; import Link from '@/components/Link'; import { needStaff } from '@/lib/db'; import { STATUS } from '@/lib/config'; import { FULL, ProductView } from '@/components/ProductView'; import { Icon } from '@/components/Icon'
+export const dynamic='force-dynamic'; export const metadata={title:'Preview',robots:{index:false,follow:false}}
+// The public page of a product that is not live yet. Only our team can open it.
+export default async function P({params}:{params:Promise<{id:string}>}){const id=(await params).id;if(!/^[0-9a-f-]{36}$/.test(id))notFound();const u=await needStaff();const {data:p}=await u.db.from('products').select(FULL).eq('id',id).maybeSingle() as any;if(!p)notFound();if(['published','sold'].includes(p.status))redirect('/product/'+p.slug)
+  return <><div className="pvbar"><div className="wrap wide"><Icon n="eye" s={22}/><p><b>Preview.</b> Customers cannot see this page yet. Status: {STATUS[p.status]}.</p><Link className="btn s" href={'/admin/products/'+id}>Back to Admin</Link></div></div><ProductView p={p} draft/></>}
