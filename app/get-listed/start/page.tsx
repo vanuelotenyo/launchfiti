@@ -1,0 +1,6 @@
+import { redirect } from 'next/navigation'; import Link from '@/components/Link'; import { me } from '@/lib/db'; import { categories } from '@/lib/data'; import { seed } from '@/lib/start'; import { Wizard } from '@/components/Wizard'; import { Icon } from '@/components/Icon'
+export const metadata={title:'List Your Product',robots:{index:false,follow:true}}
+type Q={t?:string,link?:string}
+// The listing form for people who are not logged in. Their work stays on their device until they log in at the end.
+export default async function P({searchParams}:{searchParams:Promise<Q>}){const q=await searchParams;if(await me())redirect('/dashboard/products/new'+(q.t||q.link?'?'+new URLSearchParams(Object.entries({t:q.t,link:q.link}).filter(x=>x[1]).map(([k,v])=>[k,String(v)])):''))
+  const cats=(await categories()).filter(c=>!c.archived).map(c=>({id:c.id,name:c.name,slug:c.slug,parent:c.parent_id}));return <div className="gs"><header className="gs-top"><Link href="/"><img src="/brand/launchfiti-logo.svg" alt="LaunchFiti home" width={160} height={38}/></Link><span><Icon n="lock" s={17}/>Your work stays on this device</span><Link className="btn s" href="/get-listed">Save and exit</Link></header><main id="main" className="wrap wide"><Wizard guest start={{}} first={seed(q)} cats={cats} uid="guest"/></main></div>}
