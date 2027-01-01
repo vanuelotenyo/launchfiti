@@ -1,8 +1,9 @@
 import Link from 'next/link'; import { Suspense } from 'react'
 import { NEEDS, POPULAR, SITE, day, jsonLd, plural } from '@/lib/config'; import { categories, counts, ranking, search, settings } from '@/lib/data'; import { pub } from '@/lib/db'
-import { Empty, Grid, Rows } from '@/components/Card'; import { DealCard, getDeals } from '@/components/Deals'; import { Feat } from '@/components/Feat'; import { Posts, getPosts, path } from '@/components/Posts'; import { Icon } from '@/components/Icon'; import { Form, Hp, SearchBox } from '@/components/ui'; import { subscribe } from '@/lib/actions'; import { TOOLS } from '@/lib/tools'
+import { Empty, Grid, Rows } from '@/components/Card'; import { DealCard, getDeals } from '@/components/Deals'; import { Feat } from '@/components/Feat'; import { Posts, getPosts, path } from '@/components/Posts'; import { Icon } from '@/components/Icon'; import { Form, Hp, SearchBox } from '@/components/ui'; import { LdList, LdOrg } from '@/components/Ld'; import { subscribe } from '@/lib/actions'; import { TOOLS } from '@/lib/tools'
 export const revalidate=60
-export const metadata={alternates:{canonical:'/'}}
+// The Google and Bing codes come from Admin, Website, Google and Bing
+export async function generateMetadata(){const s=(await settings()).site||{};return {alternates:{canonical:'/'},verification:{...(s.google?{google:s.google}:{}),...(s.bing?{other:{'msvalidate.01':s.bing}}:{})}}}
 const H=({t,h,l}:{t:string,h?:string,l?:string})=><div className="sech"><h2>{t}</h2>{h&&<Link className="link sm" href={h}>{l||'See all'}</Link>}</div>
 export default async function Home(){const st=await settings();const [fresh,week,sale,free,cats,n,deals,posts]=await Promise.all([search({sort:'new',lim:12}),ranking('week',5),search({for_sale:true,lim:4}),search({pricing:'Free',lim:4}),categories(),counts(),getDeals({}),getPosts(null,9)])
   const pop=cats.filter(c=>c.is_popular&&!c.archived);const S:Record<string,React.ReactNode>={
@@ -21,4 +22,4 @@ export default async function Home(){const st=await settings();const [fresh,week
   newsletter:<section className="sec" key="news"><div className="two" style={{alignItems:'center'}}><div><h2>LaunchFiti Weekly</h2><p className="mut">New Kenyan software and businesses for sale, once a week by email.</p></div><Form action={subscribe} label="Subscribe" hide><Hp/><label className="f"><span>Your email</span><input className="in" type="email" name="email" required autoComplete="email"/></label></Form></div></section>,submit:null}
   return <><section className="hero"><div className="wrap"><h1>Kenya's Software Marketplace</h1><p className="lead">Find software for your business, launch your own product or buy an existing digital business.</p><SearchBox/><div className="row pop">{POPULAR.map(([t,c])=><Link key={c} href={'/category/'+c}>{t}</Link>)}</div></div></section>
   <div className="wrap wide">{(st.homepage?.sections||Object.keys(S).map(id=>({id,on:true}))).filter((x:any)=>x.on).map((x:any)=>S[x.id]||null)}</div>
-  <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({'@context':'https://schema.org','@graph':[{'@type':'Organization',name:'LaunchFiti',url:SITE,logo:SITE+'/brand/icon-512.png'},{'@type':'WebSite',name:'LaunchFiti',url:SITE}]})}/></>}
+  <LdOrg s={st.site}/><LdList name="New Kenyan software" items={fresh.items}/></>}

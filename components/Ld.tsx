@@ -1,0 +1,8 @@
+import { SITE, jsonLd } from '@/lib/config'
+// Structured data: tells Google in a fixed form what is on the page. Only put in what people can also see.
+export const abs=(u:string)=>u.startsWith('/')?SITE+u:u
+export const ORG={'@id':SITE+'/#org'}
+export const Ld=({d}:{d:any})=><script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({'@context':'https://schema.org',...(Array.isArray(d)?{'@graph':d}:d)})}/>
+export const LdFaq=({q}:{q:string[][]})=><Ld d={{'@type':'FAQPage',mainEntity:q.map(([n,t])=>({'@type':'Question',name:n,acceptedAnswer:{'@type':'Answer',text:t}}))}}/>
+export const LdList=({items,name}:{items:any[],name:string})=>items.length?<Ld d={{'@type':'ItemList',name,numberOfItems:items.length,itemListElement:items.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.name,url:SITE+'/product/'+p.slug}))}}/>:null
+export const LdOrg=({s}:{s:any})=><Ld d={[{'@type':'Organization',...ORG,name:'LaunchFiti',url:SITE,logo:{'@type':'ImageObject',url:SITE+'/brand/icon-512.png',width:512,height:512},description:"Kenya's software marketplace.",areaServed:{'@type':'Country',name:'Kenya'},...(s?.email||s?.phone?{contactPoint:{'@type':'ContactPoint',contactType:'customer support',...(s.email?{email:s.email}:{}),...(s.phone?{telephone:s.phone}:{})}}:{}),...(()=>{const l=[s?.facebook,s?.x,s?.linkedin,s?.instagram,s?.tiktok].filter(x=>/^https:\/\//.test(x||''));return l.length?{sameAs:l}:{}})()},{'@type':'WebSite','@id':SITE+'/#site',name:'LaunchFiti',url:SITE,inLanguage:'en-KE',publisher:ORG,potentialAction:{'@type':'SearchAction',target:{'@type':'EntryPoint',urlTemplate:SITE+'/products?q={search_term_string}'},'query-input':'required name=search_term_string'}}]}/>
