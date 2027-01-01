@@ -17,3 +17,7 @@ export const ads=cache(async(place:string,cat?:number)=>{const {data}=await pub.
 export type Badge={id:number,name:string,about:string,shape:string,color:string,icon:string,note?:string|null}
 // Team badges for every product. Kept apart from CARD so products still show if this part of the database is missing.
 export const teamBadges=cache(async()=>{const m=new Map<string,Badge[]>();const {data}=await pub.from('product_badges').select('product_id,note,ends_at,badges(id,name,about,shape,color,icon,sort)').order('given_at').limit(1000);for(const r of (data||[]) as any[]){const b=one(r.badges);if(!b||(r.ends_at&&new Date(r.ends_at)<new Date()))continue;m.set(r.product_id,[...(m.get(r.product_id)||[]),{...b,note:r.note}])}for(const l of m.values())l.sort((a:any,b:any)=>a.sort-b.sort);return m})
+
+// Featured products in the order set in Admin. Ones not placed yet go last. A paid place always shows.
+export const byPlace=<T extends {id:string}>(l:T[],ids:string[])=>{const m=new Map(ids.map((x,i)=>[x,i]));return [...l].sort((a,b)=>(m.get(a.id)??1e6)-(m.get(b.id)??1e6))}
+export async function featured(n:number){const [r,st]=await Promise.all([search({featured:true,lim:60}),settings()]);return byPlace(r.items as any[],st.featured?.ids||[]).filter((p,i)=>i<n||p.featured_until)}
