@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'; import Link from 'next/link'; import { notFound, permanentRedirect } from 'next/navigation'
+import type { Metadata } from 'next'; import Link from '@/components/Link'; import { notFound, permanentRedirect } from 'next/navigation'
 import { categories, counts } from '@/lib/data'; import { Browse } from '@/components/Browse'; import { Crumb } from '@/components/Card'
 type P={params:Promise<{slug:string}>,searchParams:Promise<Record<string,string>>}
 async function get(slug:string){const all=await categories(),c=all.find(x=>x.slug===slug);if(!c)notFound();if(c.merged_into){const t=all.find(x=>x.id===c.merged_into);if(t)permanentRedirect('/category/'+t.slug)}if(c.archived)notFound();return {c,all}}

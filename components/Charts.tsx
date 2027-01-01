@@ -1,6 +1,6 @@
 'use client'
 // The card, bar, gauge, progress list and table designs follow TailAdmin (github.com/TailAdmin/free-nextjs-admin-dashboard, MIT License, Copyright (c) 2023 TailAdmin), rebuilt without a chart library so pages stay fast.
-import Link from 'next/link'; import { useState } from 'react'; import { Icon } from './Icon'
+import Link from '@/components/Link'; import { useState } from 'react'; import { Icon } from './Icon'
 const N=(n:number)=>n.toLocaleString('en-KE'),M=(x:string,y=false)=>new Intl.DateTimeFormat('en-GB',{month:y?'long':'short',...(y?{year:'numeric'}:{}),timeZone:'UTC'}).format(new Date(x+'T00:00:00Z'))
 const nice=(v:number)=>{if(v<=4)return 4;const m=10**Math.floor(Math.log10(v));return [1,1.2,1.6,2,2.4,3,4,5,6,8,10].map(x=>x*m).find(x=>x>=v&&Number.isInteger(x/4))||Math.ceil(v/10)*20},short=(n:number)=>n>=10000?Math.round(n/100)/10+'K':N(n)
 export function Metric({i,t,n,d,h,per}:{i:string,t:string,n:number,d?:number,h?:string,per?:string}){const b=<><i><Icon n={i} s={25}/></i><span>{t}</span><p><b>{N(n)}</b>{d!=null&&<em className={d>0?'up':d<0?'dn':''}>{d!==0&&<Icon n="up2" s={14}/>}{d===0?'No change':`${N(Math.abs(d))} ${d>0?'more':'fewer'}`}</em>}</p>{per&&<small>{per}</small>}</>;return h?<Link className="metric" href={h}>{b}</Link>:<div className="metric">{b}</div>}

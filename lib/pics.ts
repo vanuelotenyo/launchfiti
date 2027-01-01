@@ -1,0 +1,5 @@
+// One shape for every wide picture on the site (16:9), so a picture is never cut differently in two places.
+export const SIZE={wide:{w:1280,h:720,name:'1280 × 720',shape:'wide'},logo:{w:512,h:512,name:'512 × 512',shape:'square'}} as const
+export type Kind=keyof typeof SIZE
+// Tells the person, in plain words, how their picture will look
+export function judge(w:number,h:number,k:Kind):{ok:boolean,t:string}{const r=w/h,want=SIZE[k].w/SIZE[k].h,min=k==='wide'?800:200;if(w<min||h<min/want)return {ok:false,t:`This picture is small (${w} × ${h}) and can look blurry.${k==='wide'&&r<1.5?' It is also tall, so the bottom is cut off.':''} ${SIZE[k].name} is best.`};if(r>want*1.12)return {ok:false,t:k==='wide'?'This picture is very wide, so a little of the left and right is cut off.':'This logo is wide, so the sides are cut off. A square one fits best.'};if(r<want/1.12)return {ok:false,t:k==='wide'?'This picture is tall, so the bottom is cut off. Put the important part at the top.':'This logo is tall, so the top and bottom are cut off. A square one fits best.'};return {ok:true,t:'Good size. It fits everywhere.'}}

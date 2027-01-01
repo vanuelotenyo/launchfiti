@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 export const pageNo=(s:any)=>Math.min(1000,Math.max(1,parseInt(s?.page)||1))
 // Keeps the other words in the address, such as a search or a filter
 export const pageLink=(base:string,s:Record<string,any>={})=>(n:number)=>{const p=new URLSearchParams();for(const [k,v] of Object.entries(s))if(v&&typeof v==='string'&&k!=='page')p.set(k,v);if(n>1)p.set('page',String(n));return base+(p.size?'?'+p:'')}

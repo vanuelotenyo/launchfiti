@@ -1,4 +1,4 @@
-import Link from 'next/link'; import { Icon } from './Icon'
+import Link from '@/components/Link'; import { Icon } from './Icon'
 const TI:Record<string,string>={'My products':'box','Customer messages':'chat',Offers:'coins','My deals':'ticket','My company':'building',Payments:'wallet',Saved:'save','Messages I sent':'send',Notifications:'bell','Invite founders':'userplus',Settings:'gear','My adverts':'megaphone',Products:'box',Claims:'handshake','Ownership claims':'handshake',Deals:'ticket',Featured:'crown',Badges:'award',Categories:'layers','Reviews and comments':'star','Voting checks':'vote','Reports and contact messages':'flag',Users:'users','Staff history':'history',Newsletter:'mail','Blog and guides':'news',Adverts:'megaphone',Website:'palette',Plans:'tag','Boost orders':'bolt'}
 export const Top=({t,s,i,children}:{t:string,s?:string,i?:string,children?:React.ReactNode})=>{const n=i||TI[t];return <div className="ptop">{n&&<i className="pti"><Icon n={n} s={25}/></i>}<div className="ptt"><h1>{t}</h1>{s&&<p className="mut">{s}</p>}</div>{children}</div>}
 export const Ring=({v}:{v:number})=><span className="dial" style={{'--v':v} as any}><b>{v}%</b></span>

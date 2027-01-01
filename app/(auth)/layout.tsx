@@ -1,2 +1,2 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 export default function L({children}:{children:React.ReactNode}){return <div className="authp"><aside className="art" aria-hidden="true"><i className="ring a"/><i className="ring b"/><img src="/brand/launchfiti-icon-white.svg" alt="" width={260} height={260}/><p>Find software, launch your own and grow your business in Kenya</p></aside><main className="aform"><Link href="/"><img src="/brand/launchfiti-logo.svg" alt="LaunchFiti home" width={190} height={45}/></Link>{children}</main></div>}
