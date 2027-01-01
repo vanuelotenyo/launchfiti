@@ -13,3 +13,7 @@ export async function ranking(kind:string,lim=20){const {data,error}=await pub.r
 export const mainCat=(p:any)=>{const l=p.product_categories||[];return one((l.find((c:any)=>c.is_main)||l[0])?.categories)}
 export const listing=(p:any)=>{const l=one(p.listings);return l?{...l,fin:one(l.listing_financials)}:null}
 export const ads=cache(async(place:string,cat?:number)=>{const {data}=await pub.rpc('show_ads',{p_place:place,...(cat?{p_cat:cat}:{})});return (data||[]) as any[]})
+
+export type Badge={id:number,name:string,about:string,shape:string,color:string,icon:string,note?:string|null}
+// Team badges for every product. Kept apart from CARD so products still show if this part of the database is missing.
+export const teamBadges=cache(async()=>{const m=new Map<string,Badge[]>();const {data}=await pub.from('product_badges').select('product_id,note,ends_at,badges(id,name,about,shape,color,icon,sort)').order('given_at').limit(1000);for(const r of (data||[]) as any[]){const b=one(r.badges);if(!b||(r.ends_at&&new Date(r.ends_at)<new Date()))continue;m.set(r.product_id,[...(m.get(r.product_id)||[]),{...b,note:r.note}])}for(const l of m.values())l.sort((a:any,b:any)=>a.sort-b.sort);return m})
