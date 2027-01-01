@@ -18,3 +18,6 @@ export const price=(p:any)=>p.pricing_model==='Free'||p.pricing_model==='Open so
 export const safeNext=(s:any)=>typeof s==='string'&&/^\/(?![\/\\])/.test(s)?s:'/dashboard'
 export const plural=(n:number,w:string)=>`${n} ${w}${n===1?'':'s'}`
 export const jsonLd=(o:any)=>({__html:JSON.stringify(o).replace(/</g,'\\u003c')})
+export const BOOST:Record<string,string>={planned:'Planned',sent:'Sent',accepted:'Accepted',published:'Published',refused:'Refused'}
+export const DEAL:Record<string,string>={discount:'Discounts',lifetime:'Lifetime deals',free_months:'Free months',other:'Other offers'}
+export const POST_CATS=['Kenyan startups','Software reviews','Software comparisons','Business software guides','Founder interviews','Product launches','Digital business acquisitions','WiFi business guides','SACCO software guides','POS system guides','Bulk SMS guides','School software guides','Developer resources','Kenyan technology news']

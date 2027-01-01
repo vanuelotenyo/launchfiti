@@ -1,0 +1,7 @@
+const esc=(s:string)=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`)
+export const anchor=(t:string)=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+const ok=(u:string)=>/^(https:\/\/|\/(?!\/)|mailto:)[^\s]*$/.test(u)
+const inline=(t:string)=>esc(t).replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,(m,a,u)=>/^(https:\/\/|\/(?!\/))/.test(u)?`<img src="${u}" alt="${a}" loading="lazy">`:m).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,u)=>ok(u)?`<a href="${u}"${u[0]==='/'?'':' rel="noopener"'}>${a}</a>`:a).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>')
+// Small, safe writing format. All HTML in the text is shown as plain text.
+export function md(src:string){return src.replace(/\r/g,'').split(/\n{2,}/).map(b=>{b=b.trim();if(!b)return '';let m;if(m=/^(#{1,3}) +(.+)$/.exec(b)){const n=m[1].length===3?3:2;return `<h${n} id="${anchor(m[2])}">${inline(m[2])}</h${n}>`}const l=b.split('\n');if(l.every(x=>/^[-*] /.test(x)))return '<ul>'+l.map(x=>`<li>${inline(x.slice(2))}</li>`).join('')+'</ul>';if(l.every(x=>/^\d+[.)] /.test(x)))return '<ol>'+l.map(x=>`<li>${inline(x.replace(/^\d+[.)] /,''))}</li>`).join('')+'</ol>';if(l.every(x=>/^>/.test(x)))return `<blockquote>${l.map(x=>inline(x.replace(/^> ?/,''))).join('<br>')}</blockquote>`;return `<p>${l.map(inline).join('<br>')}</p>`}).join('\n')}
+export const toc=(src:string)=>[...src.matchAll(/^#{1,2} +(.+)$/gm)].map(m=>[m[1],anchor(m[1])])

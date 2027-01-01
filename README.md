@@ -14,7 +14,7 @@ Database workflow tests: `supabase/tests/workflows.sql`. Run them only on a thro
 Run the files in `supabase/migrations` in order, once, on an empty project. They create 28 tables with row level security, the workflows, 55 main categories and about 500 subcategories, and 7 real listings that owners can claim.
 
 ## Go live
-0. Run `supabase/finish-database.sql` once in the Supabase SQL editor. The site shows errors until this is done.
+0. Run `supabase/finish-database.sql` once (after `001_schema.sql`, which is already in the live project) in the Supabase SQL editor. The site shows errors until this is done.
 1. In HCode, connect this repo (Dockerfile, port 3000).
 2. Add the settings from `.env.example`. Type the secret keys yourself.
 3. In Supabase > Authentication > URL Configuration, set the Site URL to `https://www.launchfiti.co.ke` and add `https://www.launchfiti.co.ke/auth/callback` to Redirect URLs.
@@ -29,11 +29,15 @@ Run one copy of the server. Login and form limits are kept in memory.
 ## Built
 Homepage, search with Kiswahili phrases and typo help, filters, categories, product pages, compare, similar products, product form with website reader, review by staff, launch scheduling, votes, saves, reviews, comments, daily to yearly rankings, awards, website badges and checks, share kit, customer messages, business sales with private offers and counteroffers, ownership claims, founder and buyer dashboard, admin, Paystack checkout with receipts, email queue, newsletter sign-up, 6 calculators, sitemaps, RSS, data export and account deletion.
 
+Also: deals with member codes, blog and guides, newsletter with drafts, tests, planning and click counts, company pages, waitlists, founder invites, adverts with reports, Boost orders, auctions, revenue checks through Paystack or Stripe, and 15 free tools.
+
+Paystack collects launch fees only. The site never pays anyone and never holds money for buyers or sellers.
+
+## Not built, by choice
+- SEO checker, community discussions, follow buttons
+- Anything that pays money out
+
 ## Not built yet
-- Adverts with reports, selling software licences through the site
-- Revenue checks through Paystack, M-Pesa, Stripe and others (staff can review evidence by hand)
-- Writing and sending the weekly newsletter, blog, company pages, community forum, follow buttons
-- Waitlists, referrals, LaunchFiti Boost, auctions, two-step login, social login
-- Automatic website screenshots (needs a paid service; the form uses the site's own sharing picture or an upload)
-- Automatic badge rechecks (owners can check any time)
-- The other free tools, such as M-Pesa fees, SEO and uptime checks
+- Revenue checks through Pesapal, Flutterwave and M-Pesa (staff review statements by hand)
+- Automatic website screenshots and a backlink checker (both need a paid data service)
+- Two-step login

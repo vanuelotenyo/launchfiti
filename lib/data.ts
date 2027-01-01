@@ -12,3 +12,4 @@ export const settings=cache(async()=>{const {data}=await pub.from('settings').se
 export async function ranking(kind:string,lim=20){const {data,error}=await pub.rpc('ranking',{kind,lim},{get:true});fail(error);const r=data as any[];const p=await byIds(r.map(x=>x.product_id));return p.map((x,i)=>({...x,period_votes:Number(r[i].votes)}))}
 export const mainCat=(p:any)=>{const l=p.product_categories||[];return one((l.find((c:any)=>c.is_main)||l[0])?.categories)}
 export const listing=(p:any)=>{const l=one(p.listings);return l?{...l,fin:one(l.listing_financials)}:null}
+export const ads=cache(async(place:string,cat?:number)=>{const {data}=await pub.rpc('show_ads',{p_place:place,...(cat?{p_cat:cat}:{})});return (data||[]) as any[]})

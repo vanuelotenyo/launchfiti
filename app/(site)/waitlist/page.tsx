@@ -1,0 +1,3 @@
+import { Form } from '@/components/ui'; import { waitToken } from '@/lib/more'
+export const metadata={title:'Waitlist',robots:{index:false}}
+export default async function P({searchParams}:{searchParams:Promise<{token?:string}>}){const token=(await searchParams).token||'';return <div className="wrap auth stack"><h1 style={{fontSize:28}}>Join the waitlist</h1><p>Press the button to confirm your email. You will get one email when the product goes live.</p><Form action={waitToken} label="Yes, add me" hide hidden={{token,do:'join'}}/><Form action={waitToken} label="No, remove me" cls="btn" hide hidden={{token,do:'leave'}}/></div>}

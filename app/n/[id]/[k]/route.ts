@@ -1,0 +1,3 @@
+import { redirect } from 'next/navigation'; import { adminDb } from '@/lib/db'
+// Counts a newsletter click, then opens only links that are really in that issue.
+export async function GET(_:Request,{params}:{params:Promise<{id:string,k:string}>}){const {id,k}=await params,db=adminDb();let to='/';if(db&&/^[0-9a-f-]{36}$/.test(id)){const {data:n}=await db.from('newsletters').select('sections,status').eq('id',id).maybeSingle();const sec=(n?.sections||[]) as any[];if(k.startsWith('p-')){const g=k.slice(2);if(sec.some(s=>s.slugs?.includes(g)))to='/product/'+g}else if(/^s-\d+$/.test(k)){const l=sec[Number(k.slice(2))]?.link;if(/^(https:\/\/|\/(?!\/))/.test(l||''))to=l}if(to!=='/'&&n?.status==='sent')await db.rpc('news_click',{p_id:id})}redirect(to)}
