@@ -6,7 +6,7 @@ Kenya's software marketplace. Next.js 16, Supabase (database, login, pictures), 
 ```bash
 npm ci
 npm run dev      # http://localhost:3000
-npm test         # link safety, badge checks, and safe text from the editor
+npm test         # link safety, badge checks, and safe text from the editor, the robot check, and no keys in the code
 ```
 Database workflow tests: `supabase/tests/workflows.sql`. Run them only on a throwaway database.
 
@@ -23,6 +23,13 @@ Run the files in `supabase/migrations` in order, once, on an empty project. They
    `insert into user_roles select id,'superadmin' from auth.users where email='YOUR_EMAIL';`
 6. In Paystack, set the webhook to `https://www.launchfiti.co.ke/api/paystack`. Start refunds in Paystack; the site updates itself.
 7. Add the sitemap `https://www.launchfiti.co.ke/sitemap.xml` in Google Search Console.
+
+## Keep it safe
+- Secret keys live only in HCode. `npm test` fails if one gets into the code.
+- After the website with `016_security.sql` is live, run `supabase/migrations/017_lock_forms.sql` once. Then robots cannot send forms straight to the database.
+- Every public form shows "I am not a robot" (`components/Check.tsx`, `lib/robot.ts`). Add `human` to a `<Form>` and `if(robot(f))return ROBOT` to its action.
+- Scripts run only with the number made in `proxy.ts`. A new outside script or picture address must be added there.
+- In Supabase > Authentication, switch on leaked password protection and use a long password for admin accounts.
 
 Run one copy of the server. Login and form limits are kept in memory.
 

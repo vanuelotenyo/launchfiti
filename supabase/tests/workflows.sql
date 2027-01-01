@@ -1,4 +1,6 @@
 -- Run on a throwaway database after the migrations.
+-- These tests call the form functions directly. The website calls them through server_form (017_lock_forms.sql).
+grant execute on function public.send_inquiry(uuid,text,text,text,text,text,text),public.report_content(uuid,text,text),public.subscribe(text,text[]),public.join_waitlist(uuid,text,text) to anon,authenticated;
 create or replace function pg_temp.fails(s text) returns boolean language plpgsql as $$ begin execute s; return false; exception when others then raise notice 'blocked: %',sqlerrm; return true; end $$;
 create or replace function pg_temp.ok(c boolean,m text) returns void language plpgsql as $$ begin if c is not true then raise exception 'FAILED: %',m; end if; raise notice 'ok: %',m; end $$;
 insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values('00000000-0000-0000-0000-000000000001','dev@test.invalid',now(),'{"full_name":"Dev One"}'),('00000000-0000-0000-0000-000000000002','buyer@test.invalid',now(),'{"full_name":"Buyer"}'),('00000000-0000-0000-0000-000000000003','admin@test.invalid',now(),'{"full_name":"Admin"}'),('00000000-0000-0000-0000-000000000004','new@test.invalid',null,'{}');

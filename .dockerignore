@@ -2,3 +2,7 @@ node_modules
 .next
 .git
 .env.local
+.env
+.env.*.local
+tests
+supabase
