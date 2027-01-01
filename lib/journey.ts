@@ -8,3 +8,6 @@ export const percent=(p:any)=>{const d=done(p).slice(0,7);return Math.round(d.fi
 export const whats=(v:any)=>{let d=String(v||'').replace(/\D/g,'');if(!d)return null;if(d.startsWith('00'))d=d.slice(2);if(/^0[17]\d{8}$/.test(d))d='254'+d.slice(1);else if(/^[17]\d{8}$/.test(d))d='254'+d;if(!/^\d{9,15}$/.test(d)||d[0]==='0')throw new Error('The WhatsApp number is not complete. Example: 0712 345 678');return d}
 export const tel=(v:any)=>{const t=String(v||'').replace(/[^\d+ ]/g,'').replace(/\s+/g,' ').trim();if(!t)return null;if(!/^[+0-9][0-9 ]{6,19}$/.test(t)||t.replace(/\D/g,'').length<7)throw new Error('The phone number is not complete.');return t}
 export const mail=(v:any)=>{const t=String(v||'').trim().slice(0,200);if(!t)return null;if(!/^[^ @]+@[^ @]+\.[^ @]+$/.test(t))throw new Error('The email address is not correct.');return t}
+
+// What a product page still needs. Admins see it as a warning only.
+export const lacks=(p:any)=>[(p.tagline||'').trim().length<10&&'a one-line summary',String(p.description||'').replace(/<[^>]+>/g,'').trim().length<60&&'a longer description',!p.website_url&&!p.demo_url&&!p.repo_url&&'a link',!p.product_categories?.length&&'a category'].filter(Boolean) as string[]
