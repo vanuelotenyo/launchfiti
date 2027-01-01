@@ -926,3 +926,59 @@ alter default privileges in schema public revoke all on tables from anon,authent
 -- Run this AFTER the website with server_form (016) is live. Before that, the contact, message, newsletter and waitlist forms would stop working.
 -- From now on robots cannot send these forms straight to the database with the public key. They must pass the check on the website.
 revoke execute on function public.send_inquiry(uuid,text,text,text,text,text,text),public.report_content(uuid,text,text),public.subscribe(text,text[]),public.join_waitlist(uuid,text,text) from public,anon,authenticated;
+
+-- Launch dates. Owners choose tomorrow or later. Only admins can choose today, change the date after that, or launch a product now.
+do $$ declare d text; n text; begin
+  d:=pg_get_functiondef('private.guard_product()'::regprocedure);
+  n:=replace(d,'new.slug:=old.slug; new.launch_at:=old.launch_at;','new.slug:=old.slug;');
+  if n=d then raise exception 'guard_product has changed. Check this file first.'; end if; d:=n;
+  n:=replace(d,'new.source_url:=old.source_url;','new.source_url:=old.source_url; new.launch_at:=old.launch_at;');
+  if n=d then raise exception 'guard_product has changed. Check this file first.'; end if; d:=n;
+  n:=replace(d,'new.status:=''draft'';','new.status:=''draft''; new.launch_at:=null;');
+  if n=d then raise exception 'guard_product has changed. Check this file first.'; end if; execute n;
+  d:=pg_get_functiondef('public.submit_product(uuid,timestamptz)'::regprocedure);
+  n:=replace(d,'if p_launch is not null and p_launch>now()+interval','if p_launch is not null and not private.is_admin() and (p_launch at time zone ''Africa/Nairobi'')::date<=(now() at time zone ''Africa/Nairobi'')::date then raise exception ''Choose tomorrow or a later day.''; end if;
+  if p_launch is not null and p_launch>now()+interval');
+  if n=d then raise exception 'submit_product has changed. Check this file first.'; end if; execute n;
+end $$;
+-- p_at empty: launch now. With a date: change the day and time.
+create function public.set_launch(p_id uuid,p_at timestamptz default null) returns void language plpgsql security definer set search_path='' as $$
+declare p public.products; w text; begin
+  if not private.is_admin() then raise exception 'Only admins can change the launch.'; end if;
+  select * into p from public.products where id=p_id for update; if not found then raise exception 'Product not found.'; end if;
+  if p.status not in ('scheduled','pending') then raise exception 'Only products that are waiting or scheduled can be changed.'; end if;
+  if p_at is null then
+    update public.products set status='published',launched_at=now(),launch_at=now(),review_note=null,edited_since_review=false where id=p_id;
+    perform private.log('launch_now','product',p_id::text,null);
+    perform private.notify(p.owner_id,p.name||' is now live','Your product is on LaunchFiti. Share the link with your customers.','/product/'||p.slug,'live:'||p_id||':'||current_date);
+  else
+    if p_at<=now() then raise exception 'Choose a time in the future, or press Launch now.'; end if;
+    if p_at>now()+interval '180 days' then raise exception 'Choose a launch date within 6 months.'; end if;
+    if p_at is not distinct from p.launch_at then return; end if;
+    update public.products set launch_at=p_at where id=p_id;
+    w:=to_char(p_at at time zone 'Africa/Nairobi','FMDD Mon YYYY at HH24:MI');
+    perform private.log('launch_date','product',p_id::text,w);
+    perform private.notify(p.owner_id,'New launch date for '||p.name,case when p.status='pending' then 'If we approve it, it will go live on ' else 'It will go live on ' end||w||' East Africa Time.','/dashboard/products/'||p_id||'/status','date:'||p_id||':'||extract(epoch from now())::bigint);
+  end if; end $$;
+revoke execute on function public.set_launch(uuid,timestamptz) from public,anon;
+grant execute on function public.set_launch(uuid,timestamptz) to authenticated;
+
+-- A paid plan that skips the launch date. An approved product goes live as soon as the payment is confirmed.
+-- A product still waiting for review goes to the front of the line, and goes live as soon as it is approved.
+update public.plans set sort=sort+1 where sort>=3;
+insert into public.plans(slug,name,price,period,active,benefits,sort) values('launch-now','Launch Now',999,'once',true,array['Everything in Priority','Skips your launch date','Already approved: live right after you pay','Still in review: live as soon as we approve it'],3);
+do $$ declare d text; n text; begin
+  d:=pg_get_functiondef('public.start_payment(uuid,text,integer)'::regprocedure);
+  n:=replace(d,'if l.slug like ''featured%'' and p.featured_spot','if l.slug=''launch-now'' then if p.status<>''scheduled'' and not exists(select 1 from public.products where id=p.id and status=''pending'' and launch_at>now()) then raise exception ''This product has no launch date to skip.''; end if; end if;
+  if l.slug like ''featured%'' and p.featured_spot');
+  if n=d then raise exception 'start_payment has changed. Check this file first.'; end if; execute n;
+  d:=pg_get_functiondef('public.finish_payment(text,boolean,bigint,text,text)'::regprocedure);
+  n:=replace(d,'  else update public.products set priority=true,feature_days=','  elsif y.plan_slug=''launch-now'' then
+    update public.products set status=''published'',launched_at=now(),launch_at=now(),priority=true,edited_since_review=false where id=y.product_id and status=''scheduled'' returning slug into a;
+    if found then perform private.notify(y.user_id,y.product_name||'' is now live'',''Your product is on LaunchFiti. Share the link with your customers.'',''/product/''||a.slug,''live:''||y.product_id||'':''||current_date);
+    else update public.products set priority=true,launch_at=null where id=y.product_id and status in (''pending'',''changes_requested'',''draft'',''rejected'',''unpublished'');
+      if not found then update public.payments set note=''It was already live. Send this money back.'' where id=y.id;
+        for a in select user_id from public.user_roles where role::text in (''admin'',''superadmin'') loop perform private.notify(a.user_id,''Refund needed: ''||y.product_name,''A Launch Now payment arrived after the product was already live. Refund it in Paystack.'',''/admin/payments'',''late:''||y.reference||'':''||a.user_id); end loop; end if; end if;
+  else update public.products set priority=true,feature_days=');
+  if n=d then raise exception 'finish_payment has changed. Check this file first.'; end if; execute n;
+end $$;
