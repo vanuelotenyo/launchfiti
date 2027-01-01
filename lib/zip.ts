@@ -1,0 +1,7 @@
+// Puts files in one ZIP. JPG files are already small, so they are stored as they are.
+const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0})
+const crc=(b:Uint8Array)=>{let c=~0;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return ~c>>>0}
+export function zip(files:{name:string,data:Uint8Array}[]){const out:Uint8Array[]=[],end:Uint8Array[]=[],d=new Date(),time=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,day=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate();let at=0,size=0
+  for(const f of files){const n=new TextEncoder().encode(f.name),c=crc(f.data),head=(sig:number,extra:number)=>{const b=new Uint8Array(extra),v=new DataView(b.buffer);let o=0;const p=(x:number,s:number)=>{s===4?v.setUint32(o,x,true):v.setUint16(o,x,true);o+=s};p(sig,4);if(extra===46)p(20,2);p(20,2);p(0x800,2);p(0,2);p(time,2);p(day,2);p(c,4);p(f.data.length,4);p(f.data.length,4);p(n.length,2);p(0,2);if(extra===46){p(0,2);p(0,2);p(0,2);p(0,4);p(at,4)}return b}
+    end.push(head(0x02014b50,46),n);size+=46+n.length;const h=head(0x04034b50,30);out.push(h,n,f.data);at+=30+n.length+f.data.length}
+  const e=new Uint8Array(22),v=new DataView(e.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,size,true);v.setUint32(16,at,true);return new Blob([...out,...end,e] as BlobPart[],{type:'application/zip'})}
