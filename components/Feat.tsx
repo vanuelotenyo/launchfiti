@@ -16,7 +16,7 @@ export async function AdCard({cat}:{cat?:string}){const a=await getAds(cat);retu
 export async function AdStrip({cat}:{cat?:string}){const a=await getAds(cat),x=a[a.length-1];return x?<Real a={x} strip/>:<Link className="strip" href="/advertise"><i><Icon n="megaphone" s={25}/></i><span><b>Show your business here</b><small>People on this page are choosing software right now.</small></span><em>Advertise<Icon n="right" s={17}/></em></Link>}
 // Place i of n. Products share the places and take turns.
 const Turn=({items,i,n,f}:{items:any[],i:number,n:number,f:Fee})=>{const l=items.filter((_,k)=>k%n===i);return l.length?<Rotate start={now()} every={9000+i*1300}>{l.map(p=><PCard key={p.id} p={p} gold/>)}</Rotate>:i===0?<FeatCard f={f}/>:null}
-const Head=({r}:{r?:boolean})=><div className="fh"><h2>Featured</h2><Link className="link sm" href={r?'/pricing':'/featured'}>{r?'Get a place':'See all'}</Link></div>
+const Head=({r}:{r?:boolean})=><div className="fh"><h2>Featured</h2><Link className="link sm" href={r?'/pricing':'/featured'}>{r?'Get a featured place':'All featured'}</Link></div>
 // Homepage: spot 1 on the left, spots 2 and 3 on the right. Other products take turns, with an advert between them.
 export async function Feat({side}:{side:0|1}){const [{life,turn},f]=await Promise.all([featuredSet(),fees()]),L=(n:number)=><LifeCard l={life[n-1]} f={f}/>,T=(i:number)=><Turn items={turn} i={i} n={3} f={f}/>
   return side===0?<aside className="fcol lt" aria-label="Featured products"><Head/>{L(1)}{T(0)}<AdCard/>{T(1)}</aside>:<aside className="fcol rt" aria-label="More featured products"><Head r/>{L(2)}<AdCard/>{L(3)}{T(2)}</aside>}
