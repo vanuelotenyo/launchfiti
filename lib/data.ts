@@ -1,7 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { pub } from './db'
-export const CARD='id,slug,name,tagline,logo_url,cover_url,website_url,pricing_model,starting_price,price_period,vote_count,save_count,review_count,rating_avg,is_featured,featured_until,verified_owner,owner_id,product_type,launched_at,status,socials,product_categories(is_main,categories(name,slug)),listings(asking_price,negotiable,business_started,revenue_status,show_financials,is_active,sold_at,listing_financials(monthly_revenue,monthly_profit))'
+export const CARD='id,slug,name,tagline,logo_url,cover_url,website_url,pricing_model,starting_price,price_period,vote_count,save_count,review_count,rating_avg,is_featured,featured_until,featured_spot,verified_owner,owner_id,product_type,launched_at,status,socials,product_categories(is_main,categories(name,slug)),listings(asking_price,negotiable,business_started,revenue_status,show_financials,is_active,sold_at,listing_financials(monthly_revenue,monthly_profit))'
 const fail=(e:any)=>{if(e)throw new Error(e.message)}
 export const one=(x:any)=>Array.isArray(x)?x[0]:x
 export async function byIds(ids:string[]){if(!ids.length)return [];const {data,error}=await pub.from('products').select(CARD).in('id',ids);fail(error);const m=new Map(data!.map((p:any)=>[p.id,p]));return ids.map(i=>m.get(i)).filter(Boolean) as any[]}
@@ -20,4 +20,6 @@ export const teamBadges=cache(async()=>{const m=new Map<string,Badge[]>();const 
 
 // Featured products in the order set in Admin. Ones not placed yet go last. A paid place always shows.
 export const byPlace=<T extends {id:string}>(l:T[],ids:string[])=>{const m=new Map(ids.map((x,i)=>[x,i]));return [...l].sort((a,b)=>(m.get(a.id)??1e6)-(m.get(b.id)??1e6))}
-export async function featured(n:number){const [r,st]=await Promise.all([search({featured:true,lim:60}),settings()]);return byPlace(r.items as any[],st.featured?.ids||[]).filter((p,i)=>i<n||p.featured_until)}
+export const spotRows=(d:any)=>[1,2,3].map(n=>({n,taken:false,held:false,product_id:null,...((d||[]) as any[]).find(x=>x.n===n)})) as {n:number,taken:boolean,held:boolean,product_id:string|null}[]
+// life: the 3 fixed places. turn: everything else that is featured, in the order from Admin.
+export async function featuredSet(){const [r,st,{data}]=await Promise.all([search({featured:true,lim:60}),settings(),pub.rpc('spots',{},{get:true})]),all=byPlace(r.items as any[],st.featured?.ids||[]);return {life:spotRows(data).map(s=>({...s,p:all.find(p=>p.id===s.product_id)||null})),turn:all.filter(p=>!p.featured_spot)}}

@@ -2,14 +2,14 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { Icon } from './Icon'
-type M={id?:string,name?:string,role?:string,votes:Set<string>,saves:Set<string>,unread:number,ready:boolean,toggle:(k:'vote'|'save',id:string)=>Promise<{on:boolean,count:number}>}
+type M={id?:string,name?:string,user?:string,open?:boolean,role?:string,votes:Set<string>,saves:Set<string>,unread:number,ready:boolean,toggle:(k:'vote'|'save',id:string)=>Promise<{on:boolean,count:number}>}
 const C=createContext<M>(null as any);export const useMe=()=>useContext(C)
 let client:any;export const browser=async()=>client??=(await import('@supabase/ssr')).createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_KEY!)
 export function MeProvider({children}:{children:React.ReactNode}){const [m,set]=useState<any>({votes:new Set(),saves:new Set(),unread:0,ready:false});const path=usePathname();const inside=/^\/(dashboard|admin|login|$)/.test(path)?path.split('/')[1]:'x'
   useEffect(()=>{let live=true;(async()=>{if(!/sb-[\w-]+-auth-token/.test(document.cookie)){if(live)set({votes:new Set(),saves:new Set(),unread:0,ready:true});return}
     const db=await browser();const {data:{session}}=await db.auth.getSession();const id=session?.user.id;if(!id){if(live)set((x:any)=>({...x,id:undefined,ready:true}));return}
-    const [v,b,r,n,p]=await Promise.all([db.from('votes').select('product_id').eq('user_id',id),db.from('bookmarks').select('product_id'),db.from('user_roles').select('role').eq('user_id',id),db.from('notifications').select('id',{count:'exact',head:true}).is('read_at',null),db.from('profiles').select('full_name,username').eq('id',id).maybeSingle()])
-    if(live)set({id,name:p.data?.full_name||p.data?.username,role:r.data?.[0]?.role,votes:new Set(v.data?.map((x:any)=>x.product_id)),saves:new Set(b.data?.map((x:any)=>x.product_id)),unread:n.count||0,ready:true})})().catch(()=>live&&set((x:any)=>({...x,ready:true})));return()=>{live=false}},[inside])
+    const [v,b,r,n,p]=await Promise.all([db.from('votes').select('product_id').eq('user_id',id),db.from('bookmarks').select('product_id'),db.from('user_roles').select('role').eq('user_id',id),db.from('notifications').select('id',{count:'exact',head:true}).is('read_at',null),db.from('profiles').select('full_name,username,is_public').eq('id',id).maybeSingle()])
+    if(live)set({id,name:p.data?.full_name||p.data?.username,user:p.data?.username,open:!!p.data?.is_public,role:r.data?.[0]?.role,votes:new Set(v.data?.map((x:any)=>x.product_id)),saves:new Set(b.data?.map((x:any)=>x.product_id)),unread:n.count||0,ready:true})})().catch(()=>live&&set((x:any)=>({...x,ready:true})));return()=>{live=false}},[inside])
   const toggle=async(k:'vote'|'save',id:string)=>{const db=await browser();const {data,error}=await db.rpc(k==='vote'?'toggle_vote':'toggle_save',{p_product:id});if(error)throw new Error(error.message);set((x:any)=>{const key=k==='vote'?'votes':'saves',s=new Set(x[key]);data.on?s.add(id):s.delete(id);return {...x,[key]:s}});return data}
   return <C.Provider value={{...m,toggle}}>{children}</C.Provider>}
 function useToggle(k:'vote'|'save',id:string,start:number){const m=useMe();const [n,setN]=useState(start),[err,setErr]=useState(''),[busy,setB]=useState(false);const on=(k==='vote'?m.votes:m.saves).has(id)
