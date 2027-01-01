@@ -2,7 +2,7 @@ import type { NextConfig } from 'next'
 const supa=process.env.NEXT_PUBLIC_SUPABASE_URL||'https://dnrudzypkrkmmfeutexe.supabase.co'
 const c: NextConfig={
   output:'standalone', poweredByHeader:false, outputFileTracingIncludes:{'/product/*/opengraph-image':['./assets/*']},
-  experimental:{serverActions:{bodySizeLimit:'1mb'}},
+  experimental:{serverActions:{bodySizeLimit:'1mb'},staleTimes:{dynamic:30,static:180}},
   async headers(){return [{source:'/:p*',headers:[
     {key:'X-Content-Type-Options',value:'nosniff'},{key:'Referrer-Policy',value:'strict-origin-when-cross-origin'},{key:'X-Frame-Options',value:'DENY'},
     {key:'Permissions-Policy',value:'camera=(), microphone=(), geolocation=()'},{key:'Strict-Transport-Security',value:'max-age=31536000'},

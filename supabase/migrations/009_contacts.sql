@@ -1,0 +1,2 @@
+-- Owners can add WhatsApp, phone and email to a product. All three are optional and show on the product page.
+alter table public.products add column whatsapp text check (whatsapp is null or whatsapp ~ '^[0-9]{9,15}$'), add column phone text check (phone is null or phone ~ '^[+0-9][0-9 ]{6,19}$'), add column contact_email text check (contact_email is null or (length(contact_email)<=200 and contact_email ~ '^[^ @]+@[^ @]+\.[^ @]+$')), add column last_step int not null default 0 check (last_step between 0 and 9);
