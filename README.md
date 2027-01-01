@@ -29,7 +29,7 @@ Run one copy of the server. Login and form limits are kept in memory.
 ## Built
 Homepage, search with Kiswahili phrases and typo help, filters, categories, product pages, compare, similar products, product form with website reader, review by staff, launch scheduling, votes, saves, reviews, comments, daily to yearly rankings, awards, website badges and checks, share kit, customer messages, business sales with private offers and counteroffers, ownership claims, founder and buyer dashboard, admin, Paystack checkout with receipts, email queue, newsletter sign-up, 6 calculators, sitemaps, RSS, data export and account deletion.
 
-Also: product updates, visitor sources, chat files, blocking and chat reports, launch reminders, monthly owner report, marketplace filters, a quiet robot check on forms, deals with member codes, blog and guides, newsletter with drafts, tests, planning and click counts, company pages, waitlists, founder invites, adverts with reports, Boost orders, auctions, revenue checks through Paystack or Stripe, and 15 free tools.
+Also: product updates, visitor sources, launch reminders, monthly owner report, marketplace filters, a quiet robot check on forms, deals with member codes, blog and guides, newsletter with drafts, tests, planning and click counts, company pages, waitlists, founder invites, adverts with reports, Boost orders, auctions, revenue checks through Paystack or Stripe, and 15 free tools.
 
 Paystack collects launch fees only. The site never pays anyone and never holds money for buyers or sellers.
 

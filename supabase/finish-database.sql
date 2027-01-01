@@ -713,5 +713,9 @@ revoke execute on function public.post_update(uuid,text,text),public.hide_update
 grant execute on function public.post_update(uuid,text,text),public.hide_update(bigint),public.my_sources(int),public.block_person(uuid,boolean),public.report_chat(uuid,text),public.send_file(uuid,text,text,text) to authenticated; grant execute on function public.track_source(uuid,text,text) to anon,authenticated;
 grant execute on function private.chat_open(text),private.chat_party(text) to authenticated;
 select cron.schedule('launchfiti-reminders','*/15 * * * *','select private.reminders()');
+-- The chat was taken out. Buyers call, WhatsApp or email the seller, so messages, files, blocking and chat reports are switched off here too.
+create or replace function private.guard_chat() returns trigger language plpgsql security definer set search_path='' as $$ begin if new.action='message' then raise exception 'Messages are switched off. Please call, WhatsApp or email.'; end if; return new; end $$;
+create or replace function private.chat_open(o text) returns boolean language sql stable security definer set search_path='' as $$ select false $$;
+revoke execute on function public.send_file(uuid,text,text,text),public.block_person(uuid,boolean),public.report_chat(uuid,text) from authenticated;
 commit;
 select (select count(*) from categories) as categories, (select count(*) from products) as products, (select count(*) from deals) as deals;
