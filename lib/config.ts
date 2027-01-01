@@ -1,4 +1,4 @@
-export const SITE=(process.env.SITE_URL||(process.env.NODE_ENV==='production'?'https://www.launchfiti.co.ke':'http://localhost:3000')).replace(/\/$/,'')
+export const SITE=(process.env.SITE_URL||(process.env.NODE_ENV==='production'?'https://techfiti.hcode.site':'http://localhost:3000')).replace(/\/$/,'')
 export const SUPA=process.env.NEXT_PUBLIC_SUPABASE_URL!, KEY=process.env.NEXT_PUBLIC_SUPABASE_KEY!
 export const TYPES=['SaaS','Web application','Mobile application','Desktop application','Website','Blog','Online business','AI tool','Browser extension','WordPress plugin','WordPress theme','API','Source code','Digital template','Open-source project','Marketplace','Business management system','Other digital product']
 export const PRICING=['Free','Freemium','Subscription','One-time payment','Contact for price','Open source']
