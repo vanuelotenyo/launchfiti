@@ -1,0 +1,7 @@
+'use client'
+import { useEffect, useRef, useState } from 'react'; import { Icon } from './Icon'
+// A row of buttons that can be wider than the page. Arrows show only when there is more to see on that side.
+export function Slide({children,cls='',label}:{children:React.ReactNode,cls?:string,label:string}){const r=useRef<HTMLDivElement>(null),[e,s]=useState([false,false])
+  useEffect(()=>{const t=r.current;if(!t)return;const look=()=>{const a=t.scrollLeft>4,b=t.scrollLeft+t.clientWidth<t.scrollWidth-4;s(o=>o[0]===a&&o[1]===b?o:[a,b])};const on=t.querySelector<HTMLElement>('[aria-current]');if(on)t.scrollLeft=on.offsetLeft-(t.clientWidth-on.offsetWidth)/2;look();t.addEventListener('scroll',look,{passive:true});const o=new ResizeObserver(look);o.observe(t);document.fonts?.ready.then(look);return()=>{t.removeEventListener('scroll',look);o.disconnect()}},[children])
+  const go=(d:number)=>{const t=r.current!;t.scrollBy({left:d*Math.max(160,t.clientWidth*.7),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  return <div className={'slide'+(e[0]?' l':'')+(e[1]?' r':'')}><button type="button" className="sgo" hidden={!e[0]} onClick={()=>go(-1)} aria-label={'Show earlier: '+label}><Icon n="left" s={20}/></button><div className={'tabs '+cls} ref={r} role="navigation" aria-label={label}>{children}</div><button type="button" className="sgo n" hidden={!e[1]} onClick={()=>go(1)} aria-label={'Show more: '+label}><Icon n="right" s={20}/></button></div>}
