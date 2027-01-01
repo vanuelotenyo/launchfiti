@@ -8,6 +8,6 @@ const c: NextConfig={
     {key:'Permissions-Policy',value:'camera=(), microphone=(), geolocation=()'},{key:'Strict-Transport-Security',value:'max-age=31536000'},
     {key:'Cross-Origin-Opener-Policy',value:'same-origin'},{key:'X-Permitted-Cross-Domain-Policies',value:'none'}]},
     {source:'/(brand|fonts|listings)/:p+',headers:[{key:'Cache-Control',value:'public, max-age=2592000'}]}]},
-  async redirects(){return [{source:'/opengraph-image',destination:'/opengraph-image.jpg',permanent:false},{source:'/:p*',has:[{type:'host',value:'launchfiti.co.ke'}],destination:'https://www.launchfiti.co.ke/:p*',permanent:true},{source:'/rankings',destination:'/rankings/weekly',permanent:false},{source:'/login/reset',destination:'/forgot',permanent:false},{source:'/submit',destination:'/dashboard/products/new',permanent:false}]}
+  async redirects(){return [{source:'/opengraph-image',destination:'/opengraph-image.jpg',permanent:false},{source:'/:p*',has:[{type:'host',value:'launchfiti.co.ke'}],destination:'https://www.launchfiti.co.ke/:p*',permanent:true},{source:'/rankings',destination:'/rankings/weekly',permanent:false},{source:'/login/reset',destination:'/forgot',permanent:false},{source:'/submit',destination:'/get-listed',permanent:false}]}
 }
 export default c

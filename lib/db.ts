@@ -1,7 +1,7 @@
 import 'server-only'
 import { createClient } from '@supabase/supabase-js'
 import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
 import { SUPA, KEY } from './config'
@@ -18,5 +18,6 @@ export const adminDb=()=>process.env.SUPABASE_SECRET_KEY?createClient(SUPA,proce
 export const me=cache(async()=>{const db=await userDb();const {data:c}=await db.auth.getClaims();const k=c?.claims;if(!k?.sub)return null
   const [{data:profile},{data:roles}]=await Promise.all([db.from('profiles').select('*').eq('id',k.sub).maybeSingle(),db.from('user_roles').select('role').eq('user_id',k.sub)])
   const role=roles?.[0]?.role as string|undefined;return {id:k.sub as string,email:(k.email||'') as string,profile,role,db}})
-export async function needUser(next='/dashboard'){const u=await me();if(!u)redirect('/login?next='+encodeURIComponent(next));return u}
+// After login, people go back to the page they wanted (proxy.ts writes its address in x-path)
+export async function needUser(next?:string){const u=await me();if(!u)redirect('/login?next='+encodeURIComponent((await headers()).get('x-path')||next||'/dashboard'));return u}
 export async function needStaff(admin=false){const u=await needUser('/admin');if(!u.role||(admin&&u.role==='moderator'))redirect('/dashboard');return u}
