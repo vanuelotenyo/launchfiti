@@ -17,12 +17,12 @@ Run the files in `supabase/migrations` in order, once, on an empty project. They
 0. Run `supabase/finish-database.sql` once (after `001_schema.sql`, which is already in the live project) in the Supabase SQL editor. The site shows errors until this is done.
 1. In HCode, connect this repo (Dockerfile, port 3000).
 2. Add the settings from `.env.example`. Type the secret keys yourself.
-3. In Supabase > Authentication > URL Configuration, set the Site URL to `https://techfiti.hcode.site` and add `https://techfiti.hcode.site/auth/callback` to Redirect URLs.
+3. In Supabase > Authentication > URL Configuration, set the Site URL to `https://www.launchfiti.co.ke` and add `https://www.launchfiti.co.ke/auth/callback` to Redirect URLs.
 4. In Supabase > Authentication > SMTP, use host `smtp.resend.com`, port 465, user `resend`, your Resend key as the password, and sender `notifications@launchfiti.co.ke`. The built-in sender allows only a few emails an hour.
 5. Register on the site, then make yourself super admin in the Supabase SQL editor:
    `insert into user_roles select id,'superadmin' from auth.users where email='YOUR_EMAIL';`
-6. In Paystack, set the webhook to `https://techfiti.hcode.site/api/paystack`. Start refunds in Paystack; the site updates itself.
-7. Add the sitemap `https://techfiti.hcode.site/sitemap.xml` in Google Search Console.
+6. In Paystack, set the webhook to `https://www.launchfiti.co.ke/api/paystack`. Start refunds in Paystack; the site updates itself.
+7. Add the sitemap `https://www.launchfiti.co.ke/sitemap.xml` in Google Search Console.
 
 Run one copy of the server. Login and form limits are kept in memory.
 
