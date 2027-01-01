@@ -1,7 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { pub } from './db'
-export const CARD='id,slug,name,tagline,logo_url,cover_url,website_url,pricing_model,starting_price,price_period,vote_count,save_count,review_count,rating_avg,is_featured,featured_until,verified_owner,owner_id,product_type,launched_at,status,product_categories(is_main,categories(name,slug)),listings(asking_price,negotiable,revenue_status,show_financials,is_active,sold_at,listing_financials(monthly_revenue,monthly_profit))'
+export const CARD='id,slug,name,tagline,logo_url,cover_url,website_url,pricing_model,starting_price,price_period,vote_count,save_count,review_count,rating_avg,is_featured,featured_until,verified_owner,owner_id,product_type,launched_at,status,socials,product_categories(is_main,categories(name,slug)),listings(asking_price,negotiable,revenue_status,show_financials,is_active,sold_at,listing_financials(monthly_revenue,monthly_profit))'
 const fail=(e:any)=>{if(e)throw new Error(e.message)}
 export const one=(x:any)=>Array.isArray(x)?x[0]:x
 export async function byIds(ids:string[]){if(!ids.length)return [];const {data,error}=await pub.from('products').select(CARD).in('id',ids);fail(error);const m=new Map(data!.map((p:any)=>[p.id,p]));return ids.map(i=>m.get(i)).filter(Boolean) as any[]}

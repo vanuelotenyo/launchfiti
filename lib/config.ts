@@ -1,4 +1,6 @@
-export const SITE=(process.env.SITE_URL||(process.env.NODE_ENV==='production'?'https://www.launchfiti.co.ke':'http://localhost:3000')).replace(/\/$/,'')
+// The address is used in every link we give to Google, emails and Paystack. A typing mistake at the start of SITE_URL (like ttps://) is put right here.
+const HOME=(process.env.SITE_URL||'').trim().replace(/\/+$/,'')
+export const SITE=/^https?:\/\/[^/]+$/.test(HOME)?HOME:/^[a-z]*:?\/*([\w-]+(\.[\w-]+)+)$/i.test(HOME)?'https://'+HOME.replace(/^[a-z]*:?\/+/i,''):process.env.NODE_ENV==='production'?'https://www.launchfiti.co.ke':'http://localhost:3000'
 export const SUPA=process.env.NEXT_PUBLIC_SUPABASE_URL!, KEY=process.env.NEXT_PUBLIC_SUPABASE_KEY!
 export const TYPES=['SaaS','Web application','Mobile application','Desktop application','Website','Blog','Online business','AI tool','Directory','Browser extension','WordPress plugin','WordPress theme','API','Source code','Digital template','Open-source project','Marketplace','Business management system','Other digital product']
 export const PRICING=['Free','Freemium','Subscription','One-time payment','Contact for price','Open source']
