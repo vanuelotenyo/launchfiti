@@ -849,3 +849,80 @@ create function public.badge_seen(p_slug text,p_host text) returns void language
   if p.badge_seen_at>now()-interval '6 hours' then return; end if;
   update public.products set badge_seen_at=now() where id=p.id; if p.badge_status is distinct from 'installed' then perform public.save_badge_check(p.id,'found'); end if; end $$;
 revoke execute on function public.take_badge_checks(int),public.save_badge_check(uuid,text),public.badge_seen(text,text) from public,anon,authenticated; grant execute on function public.take_badge_checks(int),public.save_badge_check(uuid,text),public.badge_seen(text,text) to service_role;
+-- The writing editor, website pages made by staff, and old web addresses that keep working.
+alter table public.posts add column faqs jsonb not null default '[]' check (jsonb_typeof(faqs)='array'), add column noindex boolean not null default false, add column old_slugs text[] not null default '{}';
+-- Text now keeps its formatting, so it needs more room than the letters a person sees.
+alter table public.posts drop constraint posts_body_check, add constraint posts_body_check check (length(body)<=150000);
+alter table public.products drop constraint products_description_check, add constraint products_description_check check (length(description)<=12000);
+alter table public.companies drop constraint companies_about_check, add constraint companies_about_check check (length(about)<=5000);
+alter table public.product_updates drop constraint product_updates_body_check, add constraint product_updates_body_check check (length(body) between 10 and 4000);
+
+create table public.pages(id uuid primary key default gen_random_uuid(), slug text unique not null check (slug ~ '^[a-z0-9-]{2,90}$'), title text not null check (length(title) between 2 and 140), excerpt text not null default '' check (length(excerpt)<=300), body text not null default '' check (length(body)<=150000), cover_url text check (cover_url is null or cover_url ~ '^(https://|/)'), faqs jsonb not null default '[]' check (jsonb_typeof(faqs)='array'), noindex boolean not null default false, author_id uuid references public.profiles on delete set null, status text not null default 'draft' check (status in ('draft','published')), publish_at timestamptz, seo_title text, seo_description text, old_slugs text[] not null default '{}', created_at timestamptz not null default now(), updated_at timestamptz not null default now(), check (status='draft' or publish_at is not null));
+create index on public.pages(author_id);
+alter table public.pages enable row level security;
+revoke all on public.pages from anon,authenticated; grant all on public.pages to service_role; grant select on public.pages to anon,authenticated; grant insert,update,delete on public.pages to authenticated;
+create policy pg_read on public.pages for select using ((status='published' and publish_at<=now()) or (select private.is_admin()));
+create policy pg_all on public.pages for all to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+create trigger touch before update on public.pages for each row execute function private.touch();
+
+-- When a web address changes, the old one is remembered and sends people to the new one.
+create function private.keep_slug() returns trigger language plpgsql set search_path='' as $$ begin
+  if new.slug is distinct from old.slug then new.old_slugs:=array_remove(array_remove(old.old_slugs,new.slug),old.slug)||old.slug; end if; return new; end $$;
+create trigger keep_slug before update of slug on public.posts for each row execute function private.keep_slug();
+create trigger keep_slug before update of slug on public.pages for each row execute function private.keep_slug();
+create index on public.posts using gin(old_slugs); create index on public.pages using gin(old_slugs);
+
+-- Staff history remembers what was deleted.
+create function private.log_removed() returns trigger language plpgsql security definer set search_path='' as $$ begin perform private.log('deleted',tg_argv[0],old.id::text,old.title); return old; end $$;
+create trigger log_removed after delete on public.posts for each row execute function private.log_removed('article');
+create trigger log_removed after delete on public.pages for each row execute function private.log_removed('page');
+revoke execute on function private.keep_slug(),private.log_removed() from public,anon,authenticated;
+
+do $$ declare d text; begin d:=pg_get_functiondef('public.post_update(uuid,text,text)'::regprocedure);
+  if position('left(trim(p_body),1500)' in d)=0 then raise exception 'post_update changed'; end if;
+  execute replace(d,'left(trim(p_body),1500)','trim(p_body)'); end $$;
+-- Tighter security. Safe to run while the older website is still live.
+-- 1. Forms that visitors send without an account go through our own server, where the robot check is. Only the server key can call this.
+create function public.server_form(p_user uuid,p_form text,p jsonb) returns void language plpgsql security definer set search_path='' as $$ begin
+  -- The form functions below read who is logged in from here
+  perform set_config('request.jwt.claims',case when p_user is null then '{"role":"anon"}' else json_build_object('sub',p_user,'role','authenticated')::text end,true); perform set_config('request.jwt.claim.sub',coalesce(p_user::text,''),true);
+  if p_form='inquiry' then perform public.send_inquiry((p->>'p_product')::uuid,p->>'p_kind',p->>'p_name',p->>'p_email',p->>'p_phone',p->>'p_company',p->>'p_message');
+  elsif p_form='report' then perform public.report_content((p->>'p_product')::uuid,p->>'p_reason',p->>'p_details');
+  elsif p_form='subscribe' then perform public.subscribe(p->>'p_email',array(select jsonb_array_elements_text(coalesce(p->'p_interests','[]'::jsonb))));
+  elsif p_form='waitlist' then perform public.join_waitlist((p->>'p_product')::uuid,p->>'p_email',p->>'p_name');
+  else raise exception 'Unknown form.'; end if; end $$;
+revoke execute on function public.server_form(uuid,text,jsonb) from public,anon,authenticated; grant execute on function public.server_form(uuid,text,jsonb) to service_role;
+
+-- 2. Hard limits that work even if someone calls the database directly
+create function private.slow_down() returns trigger language plpgsql security definer set search_path='' as $$ declare n int; u uuid:=auth.uid(); begin
+  if tg_table_name='reviews' then select count(*) into n from public.reviews where user_id=new.user_id and created_at>now()-interval '1 day'; if n>=10 then raise exception 'You have written many reviews today. Please try again tomorrow.'; end if;
+  elsif tg_table_name='claims' then select count(*) into n from public.claims where user_id=new.user_id and created_at>now()-interval '1 day'; if n>=5 then raise exception 'You have asked for many products today. Please try again tomorrow.'; end if;
+  elsif tg_table_name='subscribers' then select count(*) into n from public.subscribers where created_at>now()-interval '1 hour' and confirmed_at is null; if n>=200 then raise exception 'Please try again in an hour.'; end if;
+  elsif tg_table_name='waitlist' then select count(*) into n from public.waitlist where email=new.email and created_at>now()-interval '1 day'; if n>=10 then raise exception 'Please try again tomorrow.'; end if; end if; return new; end $$;
+create trigger slow_down before insert on public.reviews for each row execute function private.slow_down(); create trigger slow_down before insert on public.claims for each row execute function private.slow_down();
+create trigger slow_down before insert on public.subscribers for each row execute function private.slow_down(); create trigger slow_down before insert on public.waitlist for each row execute function private.slow_down();
+create index on public.waitlist(email,created_at); create index on public.subscribers(created_at);
+revoke execute on function private.slow_down() from public,anon,authenticated;
+-- A member can add up to 150 pictures a day
+create function private.can_upload() returns boolean language sql stable security definer set search_path='' as $$ select (select count(*) from storage.objects where bucket_id='media' and name like auth.uid()::text||'/%' and created_at>now()-interval '1 day')<150 $$;
+revoke execute on function private.can_upload() from public,anon; grant execute on function private.can_upload() to authenticated;
+drop policy media_ins on storage.objects;
+create policy media_ins on storage.objects for insert to authenticated with check (bucket_id='media' and (storage.foldername(name))[1]=(select auth.uid())::text and (select private.can_upload()));
+
+-- 3. Private details
+-- Owners see people who confirmed, and never the secret code from the email
+drop policy wa_read on public.waitlist; create policy wa_read on public.waitlist for select to authenticated using (private.owns(product_id) and confirmed_at is not null);
+revoke select on public.waitlist from authenticated; grant select(id,product_id,email,name,confirmed_at,told_at,created_at) on public.waitlist to authenticated;
+-- Visitors cannot see a member's email choice
+revoke select on public.profiles from anon; grant select(id,username,full_name,bio,company_name,county,website,avatar_url,is_public,created_at,updated_at) on public.profiles to anon;
+
+-- 4. Remove every permission that no rule uses, so one wrong rule later cannot open a table
+do $$ declare t record; c text; begin
+  for t in select c.relname from pg_class c where c.relnamespace='public'::regnamespace and c.relkind='r' loop foreach c in array array['INSERT','UPDATE','DELETE'] loop
+    if not exists(select 1 from pg_policies p where p.schemaname='public' and p.tablename=t.relname and p.cmd in (c,'ALL')) then execute format('revoke %s on public.%I from anon,authenticated',c,t.relname); end if; end loop;
+    execute format('revoke truncate,references,trigger on public.%I from anon,authenticated',t.relname); end loop; end $$;
+-- New tables start closed
+alter default privileges in schema public revoke all on tables from anon,authenticated;
+-- Run this AFTER the website with server_form (016) is live. Before that, the contact, message, newsletter and waitlist forms would stop working.
+-- From now on robots cannot send these forms straight to the database with the public key. They must pass the check on the website.
+revoke execute on function public.send_inquiry(uuid,text,text,text,text,text,text),public.report_content(uuid,text,text),public.subscribe(text,text[]),public.join_waitlist(uuid,text,text) from public,anon,authenticated;

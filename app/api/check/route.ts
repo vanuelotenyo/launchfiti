@@ -1,3 +1,3 @@
-import { BITS, ticket } from '@/lib/robot'
+import { ticket } from '@/lib/robot'
 export const dynamic='force-dynamic'
-export const GET=()=>Response.json({t:ticket(),b:BITS},{headers:{'cache-control':'no-store'}})
+export const GET=(r:Request)=>Response.json(ticket((r.headers.get('x-forwarded-for')||'').split(',').pop()!.trim()||'x'),{headers:{'cache-control':'no-store'}})
