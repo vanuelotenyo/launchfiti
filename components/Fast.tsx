@@ -2,7 +2,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'; import { Suspense, useEffect, useRef, useState } from 'react'
 // Makes moving between pages feel instant. While someone reads, it quietly loads the pages they are most likely to open next, so a click has nothing to wait for.
 // It loads few pages on phones and none when the person saves data. Pages that change something just by opening are never loaded early.
-const NO=/^\/(api|pay|auth|r|n|badge|newsletter|waitlist|dashboard\/(notifications|export)|login|register|forgot|reset)(\/|$)|\/picture$|\.[a-z0-9]{2,5}$/i,KEEP=110000,got=new Map<string,number>()
+const NO=/^\/(api|pay|auth|r|n|badge|newsletter|waitlist|dashboard\/(notifications|export)|login|register|forgot|reset|magic)(\/|$)|\/picture$|\.[a-z0-9]{2,5}$/i,KEEP=110000,got=new Map<string,number>()
 const inside=(a:HTMLAnchorElement|null|undefined)=>{if(!a||!a.getAttribute('href')||a.target==='_blank'||a.hasAttribute('download'))return '';let u:URL;try{u=new URL(a.href)}catch{return ''}if(u.origin!==location.origin||NO.test(u.pathname)||(u.pathname===location.pathname&&u.search===location.search))return '';return u.pathname+u.search}
 const poor=()=>{const c=(navigator as any).connection;return !!c&&(c.saveData||/2g/.test(c.effectiveType||''))}
 function Run(){const r=useRouter(),p=usePathname(),q=useSearchParams().toString(),[on,s]=useState(false),t=useRef<any>(null)

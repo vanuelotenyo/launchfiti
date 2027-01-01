@@ -10,6 +10,7 @@ const K:Record<string,T>={
   report:{i:'shield',t:'Thank you for telling us',d:'Our team is going through your report now. You help keep LaunchFiti safe.',s:[sent('Reported'),team,['check','We act on it','If something is wrong','']]},
   inquiry:{i:'send',t:'Thank you. Your message is on its way',d:'The seller has it now and will reply to you by email or phone.',s:[sent(),['eye','Seller reads it','Waiting','cur'],['chat','You talk','By email or phone','']]},
   list:{i:'mail',t:'Thank you. One last step',d:'We sent you an email. Open it and press the button to finish.',s:[['check','Signed up','Just now','yes'],['mail','Open our email','Your turn now','cur'],['star','All done','You are on the list','']]},
+  magic:{i:'sparkles',t:'Check your email',d:'We sent you a magic link. Open it and press Log me in. Look in the spam folder too.',s:[['send','Link sent','Just now','yes'],['mail','Open our email','Your turn now','cur'],['star','You are in','No password needed','']],more:'Use another email'},
   join:{i:'rocket',t:'Thank you for joining LaunchFiti',d:'We sent you an email. Open it and press the link to finish. Look in the spam folder too.',s:[['user','Account made','Just now','yes'],['mail','Open our email','Your turn now','cur'],['rocket','Start','List or find software','']],a:['Log in','/login']},
   review:{i:'star',t:'Thank you for your review',d:'It is live now. It helps other Kenyan businesses choose well.',s:[['pen','Written','Just now','yes'],['check','Live','Everyone can read it','yes']]}}
 export type ThanksKind=keyof typeof K

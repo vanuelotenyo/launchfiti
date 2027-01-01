@@ -1,0 +1,3 @@
+import Link from '@/components/Link'; import { MagicIn } from '@/components/Magic'; import { Icon } from '@/components/Icon'
+export const metadata={title:'Log in with your link',robots:{index:false,follow:false},referrer:'no-referrer' as const}
+export default function P(){return <div className="abox stack"><div style={{textAlign:'center'}}><span className="stic"><Icon n="sparkles" s={38}/></span><h1>You are almost in</h1><p className="mut">Press the button to open your account.</p></div><MagicIn/><p className="foot">Link not working? <Link className="link" href="/login">Ask for a new one</Link></p></div>}
