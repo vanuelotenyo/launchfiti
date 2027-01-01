@@ -1,6 +1,6 @@
 'use server'
 // Saving articles and website pages (Admin > Content)
-import { revalidatePath } from 'next/cache'; import { me } from './db'; import { fresh, img, msg, s, slugify } from './act'; import { POST_CATS } from './config'; import { TAKEN } from './pages'; import { take } from './rich'; import { plain } from './text'
+import { revalidatePath } from 'next/cache'; import { me } from './db'; import { fresh, img, msg, s, slugify } from './act'; import { POST_CATS } from './config'; import { TAKEN } from './pages'; import { take } from './rich'; import { plain } from './text'; import { missing } from './ready'
 type T='post'|'page'; type Out={ok?:string,error?:string,id?:string}
 const ID=/^[0-9a-f-]{36}$/,tab=(t:T)=>t==='page'?'pages':'posts',at=(t:T)=>t==='page'?'/admin/pages':'/admin/posts',eat=(v:string)=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)?v+':00+03:00':null
 const boss=async()=>{const u=await me();return u?.role&&u.role!=='moderator'?u:null}
@@ -22,3 +22,8 @@ export async function bulkDocs(type:T,ids:string[],act:string):Promise<Out>{cons
   else return {error:'Choose what to do.'}
   fresh();revalidatePath(at(t),'layout');const did={delete:'deleted',draft:'moved to drafts',publish:'published'}[act]
   return n||!left?{ok:`${w(n)} ${did}.${left?` ${w(left)} not published, because the text is too short.`:''}`}:{error:`Nothing was published. ${t==='post'?SHORT:'Write something first.'}`}}
+
+// Adds the ready articles. Live ones get times one minute apart, so the list keeps its order.
+export async function addReady(_:any,f:FormData):Promise<Out>{const u=await boss();if(!u)return {error:'Not allowed.'};const live=s(f,'how')==='live',l=await missing(u.db);if(!l.length)return {error:'These articles are already here.'}
+  const {error}=await u.db.from('posts').insert(l.map((p,i)=>({kind:'blog',slug:p.slug,title:p.title,category:p.category,excerpt:p.excerpt,seo_title:p.seo_title,seo_description:p.seo_description,body:take(p.body,'doc'),faqs:p.faqs,cover_url:img(p.cover_url),author_id:u.id,status:live?'published':'draft',publish_at:live?new Date(Date.now()-(i+1)*6e4).toISOString():null})))
+  if(error)return msg(error) as Out;fresh();revalidatePath('/admin/posts');return {ok:live?`${l.length} articles are live.`:`${l.length} drafts added. Read them, then publish.`}}
