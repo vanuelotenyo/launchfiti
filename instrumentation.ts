@@ -1,0 +1,1 @@
+export async function register(){if(process.env.NEXT_RUNTIME==='nodejs'&&process.env.RESEND_API_KEY&&process.env.SUPABASE_SECRET_KEY){const {sendQueue}=await import('./lib/email');setInterval(sendQueue,30000).unref()}}

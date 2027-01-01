@@ -1,0 +1,2 @@
+import { SearchBox } from '@/components/ui'; import Link from 'next/link'
+export default function N(){return <div className="wrap page" style={{textAlign:'center',paddingTop:60}}><h1>We could not find that page</h1><p className="mut" style={{margin:'10px 0 20px'}}>It may have moved or been removed. Try a search.</p><SearchBox/><p style={{marginTop:20}}><Link className="link" href="/">Go to the homepage</Link></p></div>}

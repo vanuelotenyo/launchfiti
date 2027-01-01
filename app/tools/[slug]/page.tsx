@@ -1,0 +1,4 @@
+import { notFound } from 'next/navigation'; import { TOOLS } from '@/lib/tools'; import { Calc } from '@/components/Calc'; import { Crumb } from '@/components/Card'
+type P={params:Promise<{slug:string}>}; export const dynamicParams=false; export const generateStaticParams=async()=>TOOLS.map(t=>({slug:t.slug}))
+export async function generateMetadata({params}:P){const slugOf=(await params).slug;const u=TOOLS.find(x=>x.slug===slugOf);return {title:u?.name+' Calculator',description:u?.d,alternates:{canonical:'/tools/'+slugOf}}}
+export default async function Page({params}:P){const slug=(await params).slug;const u=TOOLS.find(x=>x.slug===slug);if(!u)notFound();return <div className="wrap page" style={{maxWidth:860}}><Crumb items={[['Free tools','/tools'],[u.name]]}/><h1>{u.name}</h1><p className="mut" style={{margin:'8px 0 20px'}}>{u.d}</p><Calc slug={slug}/><h2 style={{margin:'28px 0 6px'}}>How it is worked out</h2><p>{u.how}</p></div>}

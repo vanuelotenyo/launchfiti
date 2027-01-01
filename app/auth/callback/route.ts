@@ -1,0 +1,2 @@
+import { redirect } from 'next/navigation'; import { userDb } from '@/lib/db'; import { safeNext } from '@/lib/config'
+export async function GET(r:Request){const q=new URL(r.url).searchParams,db=await userDb();let e:any='x';const code=q.get('code'),h=q.get('token_hash');if(code)e=(await db.auth.exchangeCodeForSession(code)).error;else if(h)e=(await db.auth.verifyOtp({token_hash:h,type:(q.get('type') as any)||'email'})).error;redirect(e?'/login?m=link':safeNext(q.get('next')))}

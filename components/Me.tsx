@@ -1,0 +1,18 @@
+'use client'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { Icon } from './Icon'
+type M={id?:string,name?:string,role?:string,votes:Set<string>,saves:Set<string>,unread:number,ready:boolean,toggle:(k:'vote'|'save',id:string)=>Promise<{on:boolean,count:number}>}
+const C=createContext<M>(null as any);export const useMe=()=>useContext(C)
+let client:any;export const browser=async()=>client??=(await import('@supabase/ssr')).createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_KEY!)
+export function MeProvider({children}:{children:React.ReactNode}){const [m,set]=useState<any>({votes:new Set(),saves:new Set(),unread:0,ready:false});const path=usePathname();const inside=/^\/(dashboard|admin|login|$)/.test(path)
+  useEffect(()=>{let live=true;(async()=>{if(!/sb-[\w-]+-auth-token/.test(document.cookie)){if(live)set({votes:new Set(),saves:new Set(),unread:0,ready:true});return}
+    const db=await browser();const {data:{session}}=await db.auth.getSession();const id=session?.user.id;if(!id){if(live)set((x:any)=>({...x,id:undefined,ready:true}));return}
+    const [v,b,r,n,p]=await Promise.all([db.from('votes').select('product_id').eq('user_id',id),db.from('bookmarks').select('product_id'),db.from('user_roles').select('role').eq('user_id',id),db.from('notifications').select('id',{count:'exact',head:true}).is('read_at',null),db.from('profiles').select('full_name,username').eq('id',id).maybeSingle()])
+    if(live)set({id,name:p.data?.full_name||p.data?.username,role:r.data?.[0]?.role,votes:new Set(v.data?.map((x:any)=>x.product_id)),saves:new Set(b.data?.map((x:any)=>x.product_id)),unread:n.count||0,ready:true})})().catch(()=>live&&set((x:any)=>({...x,ready:true})));return()=>{live=false}},[inside])
+  const toggle=async(k:'vote'|'save',id:string)=>{const db=await browser();const {data,error}=await db.rpc(k==='vote'?'toggle_vote':'toggle_save',{p_product:id});if(error)throw new Error(error.message);set((x:any)=>{const key=k==='vote'?'votes':'saves',s=new Set(x[key]);data.on?s.add(id):s.delete(id);return {...x,[key]:s}});return data}
+  return <C.Provider value={{...m,toggle}}>{children}</C.Provider>}
+function useToggle(k:'vote'|'save',id:string,start:number){const m=useMe();const [n,setN]=useState(start),[err,setErr]=useState(''),[busy,setB]=useState(false);const on=(k==='vote'?m.votes:m.saves).has(id)
+  return {on,n:on?Math.max(n,1):n,err,busy,press:async()=>{if(!m.id){location.href='/login?next='+encodeURIComponent(location.pathname);return}setB(true);setErr('');try{setN((await m.toggle(k,id)).count)}catch(e:any){setErr(e.message);setTimeout(()=>setErr(''),5000)}setB(false)}}}
+export function Vote({id,n,name,big}:{id:string,n:number,name:string,big?:boolean}){const t=useToggle('vote',id,n);return <span className="up"><button className={'vote'+(big?' big':'')} aria-pressed={t.on} disabled={t.busy} onClick={t.press} aria-label={`${t.on?'Remove your vote for':'Vote for'} ${name}. ${t.n} votes`}><Icon n="up" s={big?18:14} fill/>{big?(t.on?'Voted ':'Vote ')+t.n:t.n}</button>{t.err&&<span role="alert" className="sm" style={{color:'var(--bad)',display:'block'}}>{t.err}</span>}</span>}
+export function Save({id,name,label}:{id:string,name:string,label?:boolean}){const t=useToggle('save',id,0);return <button className={label?'btn':'ic save up'} aria-pressed={t.on} disabled={t.busy} onClick={t.press} aria-label={`${t.on?'Remove from saved':'Save'}: ${name}`} style={t.on?{color:'var(--p)'}:undefined} title={t.err||undefined}><Icon n="save" s={19} fill={t.on}/>{label&&(t.on?'Saved':'Save')}</button>}
