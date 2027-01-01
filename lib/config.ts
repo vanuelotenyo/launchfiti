@@ -18,7 +18,7 @@ export const ksh=(n:any)=>n==null?'':'KSh '+Number(n).toLocaleString('en-KE',{ma
 export const day=(d:any,t=false)=>d?new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Nairobi',day:'numeric',month:'short',year:'numeric',...(t?{hour:'2-digit',minute:'2-digit'}:{})}).format(new Date(d)):''
 export const price=(p:any)=>p.pricing_model==='Free'||p.pricing_model==='Open source'?p.pricing_model:p.starting_price?`From ${ksh(p.starting_price)}${p.price_period==='month'?'/month':p.price_period==='year'?'/year':''}`:p.pricing_model
 export const safeNext=(s:any)=>typeof s==='string'&&/^\/(?![\/\\])/.test(s)?s:'/dashboard'
-export const plural=(n:number,w:string)=>`${n} ${w}${n===1?'':'s'}`
+export const plural=(n:number,w:string,m=w+'s')=>`${n} ${n===1?w:m}`
 export const jsonLd=(o:any)=>({__html:JSON.stringify(o).replace(/</g,'\\u003c')})
 export const BOOST:Record<string,string>={planned:'Planned',sent:'Sent',accepted:'Accepted',published:'Published',refused:'Refused'}
 export const DEAL:Record<string,string>={discount:'Discounts',lifetime:'Lifetime deals',free_months:'Free months',other:'Other offers'}
