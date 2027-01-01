@@ -5,7 +5,7 @@ import { Icon } from './Icon'
 type M={id?:string,name?:string,role?:string,votes:Set<string>,saves:Set<string>,unread:number,ready:boolean,toggle:(k:'vote'|'save',id:string)=>Promise<{on:boolean,count:number}>}
 const C=createContext<M>(null as any);export const useMe=()=>useContext(C)
 let client:any;export const browser=async()=>client??=(await import('@supabase/ssr')).createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_KEY!)
-export function MeProvider({children}:{children:React.ReactNode}){const [m,set]=useState<any>({votes:new Set(),saves:new Set(),unread:0,ready:false});const path=usePathname();const inside=/^\/(dashboard|admin|login|$)/.test(path)
+export function MeProvider({children}:{children:React.ReactNode}){const [m,set]=useState<any>({votes:new Set(),saves:new Set(),unread:0,ready:false});const path=usePathname();const inside=/^\/(dashboard|admin|login|$)/.test(path)?path.split('/')[1]:'x'
   useEffect(()=>{let live=true;(async()=>{if(!/sb-[\w-]+-auth-token/.test(document.cookie)){if(live)set({votes:new Set(),saves:new Set(),unread:0,ready:true});return}
     const db=await browser();const {data:{session}}=await db.auth.getSession();const id=session?.user.id;if(!id){if(live)set((x:any)=>({...x,id:undefined,ready:true}));return}
     const [v,b,r,n,p]=await Promise.all([db.from('votes').select('product_id').eq('user_id',id),db.from('bookmarks').select('product_id'),db.from('user_roles').select('role').eq('user_id',id),db.from('notifications').select('id',{count:'exact',head:true}).is('read_at',null),db.from('profiles').select('full_name,username').eq('id',id).maybeSingle()])

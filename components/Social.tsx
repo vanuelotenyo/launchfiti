@@ -1,0 +1,3 @@
+import { social } from '@/lib/actions'
+// Shown only after the login is switched on in Supabase and LOGIN_WITH is set, e.g. LOGIN_WITH=google,github
+export function Social({next,word}:{next:string,word:string}){const on=(process.env.LOGIN_WITH||'').split(',').filter(x=>['google','github'].includes(x));if(!on.length)return null;return <><div className="or"><span>Or {word} with</span></div><div className="row" style={{flexWrap:'nowrap'}}>{on.map(x=><form key={x} action={social} style={{flex:1}}><input type="hidden" name="with" value={x}/><input type="hidden" name="next" value={next}/><button className="btn full">{x==='google'?'Google':'GitHub'}</button></form>)}</div></>}

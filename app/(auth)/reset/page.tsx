@@ -1,0 +1,3 @@
+import { Form } from '@/components/ui'; import { In } from '@/components/auth'; import { reset } from '@/lib/actions'; import { needUser } from '@/lib/db'
+export const metadata={title:'New Password',robots:{index:false}}
+export default async function P(){await needUser('/reset');return <div className="abox stack"><div><h1>Choose a new password</h1><p className="mut">Use 8 or more characters.</p></div><Form action={reset} label="Save password" cls="btn grad full"><In name="password" label="New password" type="password" minLength={8} autoComplete="new-password"/><In name="password2" label="Type it again" type="password" minLength={8} autoComplete="new-password"/></Form></div>}
