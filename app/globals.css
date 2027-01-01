@@ -353,3 +353,4 @@ dialog.ofd{width:min(620px,calc(100vw - 20px));max-width:none;border-radius:30px
 .pact{display:flex;gap:6px;justify-content:flex-end}.pact .ic{width:40px;height:40px;border-radius:12px;background:#f1e8ff;color:var(--p)}.pact .ic:hover{background:var(--p);color:#fff}
 .pvbar{background:#21072e;color:#fff}.pvbar>div{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}.pvbar p{flex:1 1 220px}
 .pvbar .btn{color:#4a0c9c;background:#fff}
+@media(min-width:1000px){.adopt.a4{grid-template-columns:repeat(4,minmax(0,1fr))}}
