@@ -5,7 +5,8 @@ import { Empty, Grid, Rows } from '@/components/Card'; import { DealCard, getDea
 export const revalidate=60
 // The Google and Bing codes come from Admin, Website, Google and Bing
 export async function generateMetadata(){const s=(await settings()).site||{};return {alternates:{canonical:'/'},verification:{...(s.google?{google:s.google}:{}),...(s.bing?{other:{'msvalidate.01':s.bing}}:{})}}}
-const H=({t,h,l}:{t:string,h?:string,l?:string})=><div className="sech"><h2>{t}</h2>{h&&<Link className="link sm" href={h}>{l||'See all'}</Link>}</div>
+const ALL:Record<string,string>={'/products':'All software','/launches':'All launches','/marketplace':'All businesses for sale','/tools':'All free tools','/deals':'All deals','/blog':'All articles','/featured':'All featured','/rankings/weekly':'Full ranking','/products?price=Free':'All free software','/coming-soon':'All coming soon'}
+const H=({t,h,l}:{t:string,h?:string,l?:string})=><div className="sech"><h2>{t}</h2>{h&&<Link className="link sm" href={h}>{l||ALL[h]||'See '+t.toLowerCase()}</Link>}</div>
 export default async function Home(){const st=await settings();const [fresh,week,sale,free,cats,n,deals,posts]=await Promise.all([search({sort:'new',lim:12}),ranking('week',5),search({for_sale:true,lim:4}),search({pricing:'Free',lim:4}),categories(),counts(),getDeals({}),getPosts(null,9)])
   const pop=cats.filter(c=>c.is_popular&&!c.archived);const S:Record<string,React.ReactNode>={
   needs:<section className="sec needsec" key="needs"><h2>What do you need software for?</h2><p>Choose what you do. We show you what fits.</p><div className="nds">{NEEDS.map(([t,c,i],k)=><Link key={c+t} className={'nd k'+k%4} href={'/category/'+c}><i><Icon n={i} s={27}/></i><span><b>{t}</b><small>{GAIN[c]}</small></span><em><Icon n="right" s={19}/></em></Link>)}</div></section>,
