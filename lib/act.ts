@@ -13,7 +13,7 @@ export const count=(k:string)=>{const now=Date.now();if(tries.size>20000)tries.c
 export const full=(k:string,max:number)=>{if((tries.get(k)||[]).filter(t=>Date.now()-t<half).length>=max)throw new Error('Too many tries for this email. Please wait 30 minutes.')}
 export const fresh=()=>updateTag('public')
 export const url=(v:any)=>{const t=String(v||'').trim().slice(0,500);if(!t)return null;const x=/^https?:\/\//i.test(t)?t:'https://'+t;try{return new URL(x).href}catch{throw new Error('This link is not correct: '+t)}}
-export const img=(v:any)=>{const t=String(v||'');return t.startsWith(process.env.NEXT_PUBLIC_SUPABASE_URL+'/storage/v1/object/public/media/')||/^\/listings\/[\w-]+\.webp$/.test(t)?t:null}
+export const img=(v:any)=>{const t=String(v||'');return t.startsWith(process.env.NEXT_PUBLIC_SUPABASE_URL+'/storage/v1/object/public/media/')||/^\/(listings|blog)\/[\w-]+\.(webp|jpg)$/.test(t)?t:null}
 export const list=(v:any,n:number,len=120)=>(Array.isArray(v)?v:[]).map(x=>String(x).trim().slice(0,len)).filter(Boolean).slice(0,n)
 export const num=(v:any)=>{if(v===''||v==null)return null;const n=Number(String(v).replace(/[, ]/g,''));if(!Number.isFinite(n)||n<0)throw new Error('Use numbers only for prices.');return n}
 export const slugify=(t:string)=>t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)
