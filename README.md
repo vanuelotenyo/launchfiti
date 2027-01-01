@@ -14,21 +14,23 @@ Database workflow tests: `supabase/tests/workflows.sql`. Run them only on a thro
 Run the files in `supabase/migrations` in order, once, on an empty project. They create 28 tables with row level security, the workflows, 55 main categories and about 500 subcategories, and 7 real listings that owners can claim.
 
 ## Go live
+0. Run `supabase/finish-database.sql` once in the Supabase SQL editor. The site shows errors until this is done.
 1. In HCode, connect this repo (Dockerfile, port 3000).
-2. Add the settings from `.env.example`. Type the secret keys yourself. `SITE_URL` must also be a build argument.
-3. In Supabase > Authentication > URL Configuration, set the Site URL to your domain and add `https://YOUR-DOMAIN/auth/callback` to Redirect URLs.
-4. In Supabase > Authentication > SMTP, connect Resend. The built-in sender allows only a few emails an hour.
+2. Add the settings from `.env.example`. Type the secret keys yourself.
+3. In Supabase > Authentication > URL Configuration, set the Site URL to `https://www.launchfiti.co.ke` and add `https://www.launchfiti.co.ke/auth/callback` to Redirect URLs.
+4. In Supabase > Authentication > SMTP, use host `smtp.resend.com`, port 465, user `resend`, your Resend key as the password, and sender `notifications@launchfiti.co.ke`. The built-in sender allows only a few emails an hour.
 5. Register on the site, then make yourself super admin in the Supabase SQL editor:
    `insert into user_roles select id,'superadmin' from auth.users where email='YOUR_EMAIL';`
-6. Add the sitemap `https://YOUR-DOMAIN/sitemap.xml` in Google Search Console.
+6. In Paystack, set the webhook to `https://www.launchfiti.co.ke/api/paystack`. Start refunds in Paystack; the site updates itself.
+7. Add the sitemap `https://www.launchfiti.co.ke/sitemap.xml` in Google Search Console.
 
 Run one copy of the server. Login and form limits are kept in memory.
 
 ## Built
-Homepage, search with Kiswahili phrases and typo help, filters, categories, product pages, compare, similar products, product form with website reader, review by staff, launch scheduling, votes, saves, reviews, comments, daily to yearly rankings, awards, website badges and checks, share kit, customer messages, business sales with private offers and counteroffers, ownership claims, founder and buyer dashboard, admin, email queue, newsletter sign-up, 6 calculators, sitemaps, RSS, data export and account deletion.
+Homepage, search with Kiswahili phrases and typo help, filters, categories, product pages, compare, similar products, product form with website reader, review by staff, launch scheduling, votes, saves, reviews, comments, daily to yearly rankings, awards, website badges and checks, share kit, customer messages, business sales with private offers and counteroffers, ownership claims, founder and buyer dashboard, admin, Paystack checkout with receipts, email queue, newsletter sign-up, 6 calculators, sitemaps, RSS, data export and account deletion.
 
 ## Not built yet
-- M-Pesa and card payments, paid plans, adverts with reports, refunds
+- Adverts with reports, selling software licences through the site
 - Revenue checks through Paystack, M-Pesa, Stripe and others (staff can review evidence by hand)
 - Writing and sending the weekly newsletter, blog, company pages, community forum, follow buttons
 - Waitlists, referrals, LaunchFiti Boost, auctions, two-step login, social login

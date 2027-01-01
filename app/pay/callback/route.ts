@@ -1,0 +1,2 @@
+import { redirect } from 'next/navigation'; import { revalidateTag } from 'next/cache'; import { settle } from '@/lib/paystack'
+export async function GET(r:Request){const ref=new URL(r.url).searchParams.get('reference')||'';if(!/^LF-[0-9A-F]{32}$/.test(ref))redirect('/dashboard/payments');try{await settle(ref);revalidateTag('public','max')}catch(e:any){console.error('Payment check:',e.message)}redirect('/dashboard/payments/'+ref)}
