@@ -1,0 +1,5 @@
+'use client'
+import { useEffect, useRef, useState } from 'react'; import { Icon } from './Icon'
+// Back to the top, on laptops and computers only (see .gotop in globals.css). The ring fills as you go down the page.
+export function Top(){const [on,s]=useState(false),b=useRef<HTMLButtonElement>(null);useEffect(()=>{let t=0;const f=()=>{t=0;const e=document.documentElement,m=e.scrollHeight-innerHeight;s(scrollY>500);b.current?.style.setProperty('--at',String(m>0?Math.min(1,scrollY/m):0))},go=()=>{t||=requestAnimationFrame(f)};f();addEventListener('scroll',go,{passive:true});addEventListener('resize',go);return()=>{cancelAnimationFrame(t);removeEventListener('scroll',go);removeEventListener('resize',go)}},[])
+  return <button ref={b} type="button" className={'gotop'+(on?' on':'')} aria-label="Back to the top" title="Back to the top" tabIndex={on?0:-1} aria-hidden={!on} onClick={()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}><i><Icon n="up2" s={22}/></i></button>}

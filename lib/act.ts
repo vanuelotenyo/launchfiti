@@ -5,6 +5,7 @@ export const s=(f:FormData,k:string,n=3000)=>String(f.get(k)??'').trim().slice(0
 // Our own database messages are written for people. Anything else could show how the website is built, so it goes to the log only.
 export const msg=(e:any):R=>{const c=String(e.code||''),own=c==='P0001'||!/^([0-9A-Z]{5}|PGRST\d+)$/.test(c);if(/violates check|invalid input|out of range/.test(e.message))return {error:'Please check the details you typed.'};if(/fetch failed/.test(e.message))return {error:'No connection. Please try again.'};if(!own){console.error('Database:',c,e.message);return {error:'Something went wrong. Please try again.'}}return {error:e.message}}
 export const hits=new Map<string,number[]>()
+export const ip=async()=>((await headers()).get('x-forwarded-for')||'').split(',').pop()!.trim()
 export async function limit(key:string,max:number,mins:number){const h=await headers();const ip=(h.get('x-forwarded-for')||'').split(',').pop()!.trim()||'x',k=key+ip,now=Date.now(),l=(hits.get(k)||[]).filter(t=>now-t<mins*60000);if(hits.size>20000)hits.clear();l.push(now);hits.set(k,l);if(l.length>max)throw new Error('Too many tries. Please wait a few minutes.')}
 // Counts wrong passwords and email requests for one email address, from any computer
 const tries=new Map<string,number[]>(),half=18e5
