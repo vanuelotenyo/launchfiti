@@ -23,7 +23,7 @@ revoke execute on function private.badge_given() from public, anon, authenticate
 create trigger badge_given after insert or delete on public.product_badges for each row execute function private.badge_given();
 insert into public.badges(name,about,shape,color,icon,sort) values
 ('LaunchFiti Pick','Chosen by the LaunchFiti team.','laurel','purple','rocket',1),
-('Made in Kenya','Built by a team in Kenya.','shield','green','flag',2),
+('Made in Kenya','Built by a team in Kenya.','shield','green','kenya',2),
 ('Best for Small Shops','A good choice for small shops and kiosks.','hex','orange','shop',3),
 ('Easy to Use','Simple to set up and learn.','seal','blue','check',4),
 ('Great Support','The team answers customers and helps them.','hex','teal','chat',5),
