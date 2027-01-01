@@ -47,7 +47,7 @@ export async function checkBadge(_:R,f:FormData):Promise<R>{const u=await needUs
 
 // Staff
 export async function staff(_:R,f:FormData):Promise<R>{const u=await me();if(!u?.role)return {error:'Not allowed.'};const d=s(f,'do'),id=s(f,'id'),why=s(f,'reason',1000)||null,db=u.db;let r:any
-  if(d==='tick'){const a=adminDb();if(u.role==='moderator')return {error:'Only admins can give a blue tick.'};if(!a)return {error:'Add SUPABASE_SECRET_KEY in HCode first.'};const on=s(f,'on')==='1';const {data:q,error:e}=await a.from('products').update({verified_owner:on}).eq('id',id).not('owner_id','is',null).select('id');if(!e&&!q?.length)return {error:'This product has no owner yet. The owner must claim it first.'};r={error:e} as any;if(!e)await a.from('audit_log').insert({actor_id:u.id,action:on?'tick_on':'tick_off',entity:'product',entity_id:id})}
+  if(d==='tick'){const a=adminDb();if(u.role==='moderator')return {error:'Only admins can confirm an owner.'};if(!a)return {error:'Add SUPABASE_SECRET_KEY in HCode first.'};const on=s(f,'on')==='1';const {data:q,error:e}=await a.from('products').update({verified_owner:on}).eq('id',id).not('owner_id','is',null).select('id');if(!e&&!q?.length)return {error:'This product has no owner yet. The owner must claim it first.'};r={error:e} as any;if(!e)await a.from('audit_log').insert({actor_id:u.id,action:on?'tick_on':'tick_off',entity:'product',entity_id:id})}
   else if(d==='product')r=await db.rpc('moderate_product',{p_id:id,p_action:s(f,'action'),p_reason:why})
   else if(d==='claim')r=await db.rpc('decide_claim',{p_id:Number(id),p_ok:s(f,'action')==='yes',p_note:why})
   else if(d==='content')r=await db.rpc('hide_content',{p_kind:s(f,'kind'),p_id:Number(id),p_hide:s(f,'action')==='hide',p_reason:why})
