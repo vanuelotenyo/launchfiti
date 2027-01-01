@@ -1,0 +1,3 @@
+import { teamBadges } from '@/lib/data'; import { Medal } from './Medal'
+export async function MiniBadges({id,n=3}:{id:string,n?:number}){const l=(await teamBadges()).get(id);return l?.length?<span className="minib">{l.slice(0,n).map(b=><Medal key={b.id} b={b} s={38} label={b.name}/>)}{l.length>n&&<small>+{l.length-n}</small>}</span>:null}
+export async function BadgeWall({id,name}:{id:string,name:string}){const l=(await teamBadges()).get(id);return l?.length?<section className="bwall" aria-label={'Badges for '+name}>{l.map(b=><div key={b.id}><Medal b={b} s={92}/><span><b>{b.name}</b><small>{b.note||b.about}</small></span></div>)}</section>:null}
