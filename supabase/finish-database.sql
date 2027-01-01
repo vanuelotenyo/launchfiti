@@ -1,15 +1,15 @@
 -- LaunchFiti: finish the database. Run ONCE in Supabase > SQL Editor. Nothing is saved if any part fails.
 begin;
 -- Workflows. Each function checks who is calling before it changes anything.
-create function private.notify(p_user uuid,p_title text,p_body text,p_link text,p_key text default null) returns void language plpgsql security definer set search_path='' as $$
+create or replace function private.notify(p_user uuid,p_title text,p_body text,p_link text,p_key text default null) returns void language plpgsql security definer set search_path='' as $$
 declare e text; w boolean; begin if p_user is null then return; end if;
   insert into public.notifications(user_id,title,body,link) values(p_user,p_title,p_body,p_link);
   select u.email,p.email_updates into e,w from auth.users u join public.profiles p on p.id=u.id where u.id=p_user;
   if e is not null and w then insert into public.email_outbox(to_email,subject,body,link,link_label,dedupe_key) values(e,p_title,coalesce(p_body,''),p_link,'Open LaunchFiti',p_key) on conflict(dedupe_key) do nothing; end if; end $$;
-create function private.need_user() returns uuid language plpgsql stable security definer set search_path='' as $$
+create or replace function private.need_user() returns uuid language plpgsql stable security definer set search_path='' as $$
 declare u uuid:=auth.uid(); begin if u is null then raise exception 'Please log in first.'; end if;
   if not exists(select 1 from auth.users where id=u and email_confirmed_at is not null) then raise exception 'Please confirm your email address first.'; end if; return u; end $$;
-create function private.log(a text,e text,i text,r text default null) returns void language sql security definer set search_path='' as $$ insert into public.audit_log(actor_id,action,entity,entity_id,reason) values(auth.uid(),a,e,i,r) $$;
+create or replace function private.log(a text,e text,i text,r text default null) returns void language sql security definer set search_path='' as $$ insert into public.audit_log(actor_id,action,entity,entity_id,reason) values(auth.uid(),a,e,i,r) $$;
 
 create function public.toggle_vote(p_product uuid) returns json language plpgsql security definer set search_path='' as $$
 declare u uuid:=private.need_user(); o uuid; n int; voted boolean; begin
