@@ -1,4 +1,4 @@
-import Link from 'next/link'; import { ads, categories, featuredSet } from '@/lib/data'; import { pub } from '@/lib/db'; import { payReady } from '@/lib/paystack'; import { ksh } from '@/lib/config'
+import Link from '@/components/Link'; import { ads, categories, featuredSet } from '@/lib/data'; import { pub } from '@/lib/db'; import { payReady } from '@/lib/paystack'; import { ksh } from '@/lib/config'
 import { PCard } from './Card'; import { Icon } from './Icon'; import { Rotate } from './Rotate'; import { AdPing } from './small'
 // The real prices of featured places, from Plans in Admin. Without Paystack we ask people to write to us.
 export async function fees(){const {data}=await pub.from('plans').select('slug,price').in('slug',['featured','featured-life']).eq('active',true);const g=(s:string)=>{const p=((data||[]) as any[]).find(x=>x.slug===s);return p&&payReady()&&Number(p.price)>0?ksh(p.price):null};return {month:g('featured'),life:g('featured-life')}}

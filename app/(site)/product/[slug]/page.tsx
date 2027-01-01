@@ -3,7 +3,7 @@ import { Brand } from '@/components/Brand'; import { Ld, LdFaq, abs } from '@/co
 import { Select } from '@/components/Pick'
 import { BadgeWall } from '@/components/TeamBadges'
 import { Tick } from '@/components/Icon'; import { logoOf } from '@/components/Card'
-import type { Metadata } from 'next'; import Link from 'next/link'; import { notFound } from 'next/navigation'; import { cache } from 'react'
+import type { Metadata } from 'next'; import Link from '@/components/Link'; import { notFound } from 'next/navigation'; import { cache } from 'react'
 import { KINDS, REVENUE, SITE, day, jsonLd, ksh, price, plural } from '@/lib/config'; import { pub } from '@/lib/db'; import { categories, listing, mainCat, one, search } from '@/lib/data'
 import { Crumb, Grid } from '@/components/Card'; import { DealCard } from '@/components/Deals'; import { Offer } from '@/components/Offer'; import { Icon } from '@/components/Icon'; import { Save, Vote } from '@/components/Me'; import { CompareBtn, Copy, F, Form, Hp, Modal, Need, OwnerOnly, Track } from '@/components/ui'; import { addComment, addReview, claim, report, sendInquiry } from '@/lib/actions'
 export const revalidate=60; type P={params:Promise<{slug:string}>}

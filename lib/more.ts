@@ -1,6 +1,6 @@
 'use server'
 import { ROBOT, human } from './robot'
-import { redirect } from 'next/navigation'; import { revalidatePath } from 'next/cache'
+import { checkBadges } from './badge-check'; import { redirect } from 'next/navigation'; import { revalidatePath } from 'next/cache'
 import { report } from './actions'; import { adminDb, me, needUser, pub, userDb } from './db'; import { fresh, img, limit, msg, num, s, slugify, url, type R } from './act'; import { readMeta, safeFetch } from './safe-fetch'; import { readRevenue } from './revenue'; import { COUNTIES, POST_CATS } from './config'; import { COLORS, MICONS, SHAPES } from './medal'
 const id36=(v:string)=>/^[0-9a-f-]{36}$/.test(v)?v:null
 const eat=(v:string)=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)?v+':00+03:00':/^\d{4}-\d\d-\d\d$/.test(v)?v+'T23:59:00+03:00':null
@@ -46,3 +46,4 @@ export async function postUpdate(_:R,f:FormData):Promise<R>{const u=await needUs
 export async function hideUpdate(_:R,f:FormData):Promise<R>{const u=await needUser();const {error}=await u.db.rpc('hide_update',{p_id:Number(s(f,'id'))});if(error)return msg(error);fresh();revalidatePath('/dashboard/products','layout');return {ok:'Removed.'}}
 export async function moveSpot(_:R,f:FormData):Promise<R>{const u=await needUser();const {error}=await u.db.rpc('move_spot',{p_from:s(f,'from'),p_to:s(f,'to')});if(error)return msg(error);fresh();revalidatePath('/dashboard/featured');return {ok:'Changed.'}}
 export async function freeSpot(_:R,f:FormData):Promise<R>{const u=await boss();if(!u)return {error:'Not allowed.'};const {error}=await u.db.rpc('free_spot',{p_n:Number(s(f,'n'))});if(error)return msg(error);featDone();return {ok:'The spot is open again.'}}
+export async function recheckBadges(_:R,_f:FormData):Promise<R>{const u=await boss(),db=adminDb();if(!u)return {error:'Not allowed.'};if(!db)return {error:'Add SUPABASE_SECRET_KEY in HCode first.'};const {error}=await db.from('products').update({badge_checked_at:null}).eq('status','published').not('website_url','is',null);if(error)return msg(error);const n=await checkBadges(20);revalidatePath('/admin/badges');return {ok:`We checked ${n} ${n===1?'website':'websites'} now. The rest are checked in the next minutes.`}}

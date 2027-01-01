@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'; import { usePathname } from 'next/navigation'; import { useEffect, useRef, useState } from 'react'; import { Icon } from './Icon'; import { useMe } from './Me'; import { logout } from '@/lib/actions'
+import Link from '@/components/Link'; import { usePathname } from 'next/navigation'; import { useEffect, useRef, useState } from 'react'; import { Icon } from './Icon'; import { useMe } from './Me'; import { logout } from '@/lib/actions'
 // The person button in the header. Opens on hover, tap or keyboard.
 export function Person(){const m=useMe(),path=usePathname(),[o,s]=useState(false),box=useRef<HTMLDivElement>(null),t=useRef<any>(null),at=useRef(0)
   useEffect(()=>s(false),[path]);useEffect(()=>{if(!o)return;const f=(e:any)=>{if(e.type==='keydown'){if(e.key==='Escape'){box.current?.querySelector('button')?.focus();s(false)}}else if(!box.current?.contains(e.target))s(false)},E=['pointerdown','keydown','focusin'];E.forEach(x=>document.addEventListener(x,f));return()=>E.forEach(x=>document.removeEventListener(x,f))},[o])

@@ -1,5 +1,5 @@
 import { POPULAR, SITE } from '@/lib/config'; import { Brand } from '@/components/Brand'; import { AskAI } from '@/components/AskAI'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { ads, categories, settings } from '@/lib/data'; import { AdPing } from '@/components/small'; import { FOOT, LEGAL } from '@/components/links'; import { Icon } from '@/components/Icon'; import { Nav, TabBar } from '@/components/Nav'; import { getDeals } from '@/components/Deals'; import { CompareBar, Form, Hp } from '@/components/ui'; import { subscribe } from '@/lib/actions'
 export async function Chrome({children}:{children:React.ReactNode}){const [cats,st,dl]=await Promise.all([categories(),settings(),getDeals({}).catch(()=>[])]);const ad=(await ads('bar'))[0];const a=ad?{active:true,sponsored:true,text:ad.title+(ad.body?': '+ad.body:''),link:ad.link}:st.announcement,s=st.site||{};const pop=cats.filter(c=>c.is_popular&&!c.archived).map(c=>[c.name,'/category/'+c.slug] as [string,string])
   const soc=[['Facebook',s.facebook],['X',s.x],['LinkedIn',s.linkedin],['Instagram',s.instagram],['TikTok',s.tiktok]].filter(x=>/^https:\/\//.test(x[1]||''))

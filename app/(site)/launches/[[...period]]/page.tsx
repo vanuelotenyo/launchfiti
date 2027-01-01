@@ -1,6 +1,6 @@
 import { AdStrip } from '@/components/Feat'
 import { Pager, pageLink, pageNo } from '@/components/Pager'
-import Link from 'next/link'; import { notFound } from 'next/navigation'; import { pub } from '@/lib/db'; import { CARD } from '@/lib/data'; import { LdList } from '@/components/Ld'; import { Crumb, Empty, Grid } from '@/components/Card'
+import Link from '@/components/Link'; import { notFound } from 'next/navigation'; import { pub } from '@/lib/db'; import { CARD } from '@/lib/data'; import { LdList } from '@/components/Ld'; import { Crumb, Empty, Grid } from '@/components/Card'
 export const revalidate=60; type P={params:Promise<{period?:string[]}>,searchParams:Promise<Record<string,string>>}; const T:Record<string,string>={'':'New software launches',today:'Launched today','this-week':'Launched this week'}
 export async function generateStaticParams(){return [{period:[]},{period:['today']},{period:['this-week']}]}
 export async function generateMetadata({params}:P){const k=(await params).period?.join('/')||'';return {title:k?T[k]+': New Kenyan Software':'New Software Launches in Kenya',description:{'':'See the newest software made for Kenyan businesses. Open each product, vote for the ones you like and contact the owner.',today:'Kenyan software that went live on LaunchFiti today. Look at each product and vote for the ones you like.','this-week':'Kenyan software that went live on LaunchFiti this week. Look at each product and vote for the ones you like.'}[k],alternates:{canonical:'/launches'+(k?'/'+k:'')}}}

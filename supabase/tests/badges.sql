@@ -18,3 +18,19 @@ set role anon; set request.uid=''; select pg_temp.ok((select count(*)=1 from pro
 set role authenticated; set request.uid='00000000-0000-0000-0000-0000000000b1'; delete from product_badges where product_id::text like 'b0000000%'; reset role; select pg_temp.ok((select count(*)=2 from product_badges where product_id::text like 'b0000000%'),'owner cannot remove a badge');
 set role authenticated; set request.uid='00000000-0000-0000-0000-0000000000b2'; delete from product_badges where product_id::text like 'b0000000%'; reset role; select pg_temp.ok((select count(*)=0 from product_badges where product_id::text like 'b0000000%') and exists(select 1 from audit_log where action='badge_removed'),'admin removes');
 rollback;
+
+-- automatic website badge checks
+create or replace function pg_temp.fails(s text) returns boolean language plpgsql as $$ begin execute s; return false; exception when others then raise notice 'blocked: %',sqlerrm; return true; end $$;
+create or replace function pg_temp.ok(c boolean,m text) returns void language plpgsql as $$ begin if c is not true then raise exception 'FAILED: %',m; end if; raise notice 'ok: %',m; end $$;
+reset role; insert into auth.users(id,email,email_confirmed_at) values('00000000-0000-0000-0000-0000000000b9','badge9@test.invalid',now()) on conflict do nothing;
+insert into products(id,owner_id,slug,name,status,launched_at,website_url) values('20000000-0000-0000-0000-0000000000b9','00000000-0000-0000-0000-0000000000b9','badge-web','Badge Web','published',now(),'https://www.badgeweb.co.ke/home');
+update products set badge_checked_at=now() where slug<>'badge-web'; create temp table t9 as select updated_at from products where slug='badge-web';
+select pg_temp.ok((select string_agg(slug,',')='badge-web' from take_badge_checks(10)),'new product is due'); select pg_temp.ok((select count(*)=0 from take_badge_checks(10)),'taken once a day');
+select save_badge_check('20000000-0000-0000-0000-0000000000b9','missing'); select pg_temp.ok((select badge_status='missing' from products where slug='badge-web'),'missing');
+select save_badge_check('20000000-0000-0000-0000-0000000000b9','found'); select pg_temp.ok((select badge_status='installed' from products where slug='badge-web') and exists(select 1 from notifications where title='We found your badge'),'found and told');
+select save_badge_check('20000000-0000-0000-0000-0000000000b9','down'); select save_badge_check('20000000-0000-0000-0000-0000000000b9','missing'); select pg_temp.ok((select badge_status='installed' from products where slug='badge-web'),'one miss is forgiven');
+select save_badge_check('20000000-0000-0000-0000-0000000000b9','missing'); select pg_temp.ok((select badge_status='missing' from products where slug='badge-web') and exists(select 1 from notifications where title='Your badge is gone'),'gone after two');
+select badge_seen('badge-web','evil.com'); select pg_temp.ok((select badge_seen_at is null from products where slug='badge-web'),'other websites do not count');
+select badge_seen('badge-web','badgeweb.co.ke'); select save_badge_check('20000000-0000-0000-0000-0000000000b9','missing'); select pg_temp.ok((select badge_status='installed' from products where slug='badge-web'),'seen by visitors counts');
+select pg_temp.ok((select p.updated_at=t9.updated_at from products p,t9 where slug='badge-web'),'a check is not an edit');
+set role authenticated; set request.uid='00000000-0000-0000-0000-0000000000b9'; select pg_temp.ok(pg_temp.fails('select * from take_badge_checks(1)'),'people cannot run checks'); update products set badge_seen_at=null,badge_fails=9 where slug='badge-web'; select pg_temp.ok((select badge_seen_at is not null and badge_fails=0 from products where slug='badge-web'),'owner cannot change it'); reset role;

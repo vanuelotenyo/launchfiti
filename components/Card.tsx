@@ -1,4 +1,4 @@
-import { Fragment } from 'react'; import Link from 'next/link'
+import { Fragment } from 'react'; import Link from '@/components/Link'
 import { SITE, ksh, price, REVENUE } from '@/lib/config'; import { Ld } from './Ld'; import { listing, mainCat, one } from '@/lib/data'; import { Icon, Tick } from './Icon'; import { Save, Vote } from './Me'; import { MiniBadges } from './TeamBadges'; import { Brand } from './Brand'; import { out, socials } from '@/lib/social'
 const LOGOS=['bomahut','intasend','uzapoint','workpay','zeraki']
 export const logoOf=(p:any):string|null=>p.logo_url||(LOGOS.includes(p.slug)&&p.cover_url===`/listings/${p.slug}.webp`?`/listings/${p.slug}-logo.webp`:null)

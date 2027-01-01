@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useRef, useState } from 'react'; import { useRouter } from 'next/navigation'; import Link from 'next/link'
+import { useCallback, useEffect, useRef, useState } from 'react'; import { useRouter } from 'next/navigation'; import Link from '@/components/Link'
 import { ATTRS, COUNTIES, PRICING, PURPOSES, TYPES, price } from '@/lib/config'; import { readWebsite, saveProduct, submitProduct } from '@/lib/actions'; import { STOPS, done, percent } from '@/lib/journey'; import { browser } from './Me'; import { Icon, Tick } from './Icon'; import { F } from './ui'; import { DateBox, Select } from './Pick'; import { Brand } from './Brand'; import { SOCIAL } from '@/lib/social'
 async function shrink(f:File,w:number){const b=await createImageBitmap(f),s=Math.min(1,w/b.width),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d')!.drawImage(b,0,0,c.width,c.height);return new Promise<Blob>((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error('This picture could not be read.')),'image/webp',.85))}
 function Pic({label,hint,value,on,uid,w,shape}:{label:string,hint:string,value?:string,on:(u:string)=>void,uid:string,w:number,shape?:string}){const [e,se]=useState(''),[b,sb]=useState(false),[over,so]=useState(false)

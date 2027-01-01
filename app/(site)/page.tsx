@@ -1,4 +1,4 @@
-import Link from 'next/link'; import { Suspense } from 'react'
+import Link from '@/components/Link'; import { Suspense } from 'react'
 import { NEEDS, POPULAR, SITE, day, jsonLd, plural } from '@/lib/config'; import { categories, counts, ranking, search, settings } from '@/lib/data'; import { pub } from '@/lib/db'
 import { Empty, Grid, Rows } from '@/components/Card'; import { DealCard, getDeals } from '@/components/Deals'; import { Feat } from '@/components/Feat'; import { Posts, getPosts, path } from '@/components/Posts'; import { Icon } from '@/components/Icon'; import { Form, Hp, SearchBox } from '@/components/ui'; import { CatCard } from '@/components/CatCard'; import { LdList, LdOrg } from '@/components/Ld'; import { subscribe } from '@/lib/actions'; import { TOOLS } from '@/lib/tools'
 export const revalidate=60

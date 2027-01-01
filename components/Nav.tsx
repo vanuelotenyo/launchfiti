@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'; import { usePathname } from 'next/navigation'; import { useEffect, useRef, useState } from 'react'
+import Link from '@/components/Link'; import { usePathname } from 'next/navigation'; import { useEffect, useRef, useState } from 'react'
 import { Person } from './Person'; import { Icon } from './Icon'; import { useMe } from './Me'; import { NEEDS } from '@/lib/config'
 type L=[string,string,string,string]; 
 const MARKET:L[]=[['All businesses for sale','/marketplace','coins','Everything on sale now'],['Websites','/marketplace/websites','globe','Blogs, shops and company sites'],['Software','/marketplace/software','box','SaaS and business systems'],['Mobile apps','/marketplace/apps','phone','Android and iPhone apps'],['Source code','/marketplace/source-code','code','Buy the code and run it yourself'],['Checked revenue','/marketplace/verified','shield','Income we or a provider checked'],['Recently sold','/marketplace/sold','check','See what has been sold']]

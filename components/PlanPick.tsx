@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'; import Link from 'next/link'; import { Icon } from './Icon'
+import { useState } from 'react'; import Link from '@/components/Link'; import { Icon } from './Icon'
 type L={slug:string,name:string,price:number,benefits:string[]}; const K=(n:number)=>'KSh '+n.toLocaleString('en-KE')
 // One card for the month and the year, with a switch
 export function PlanPick({m,y}:{m?:L,y?:L}){const [yr,s]=useState(!m),l=(yr?y:m)||m||y!,save=m&&y?m.price*12-y.price:0

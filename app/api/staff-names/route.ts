@@ -1,0 +1,4 @@
+import { me } from '@/lib/db'; import { STATUS } from '@/lib/config'; import { allRows } from '@/lib/names'
+// Every product and member, for staff only
+export async function GET(){const u=await me();if(!u?.role)return new Response('Not allowed',{status:403});const [p,m]=await Promise.all([allRows((a,b)=>u.db.from('products').select('id,name,status,logo_url,cover_url').order('updated_at',{ascending:false}).order('id').range(a,b)),u.role==='moderator'?[]:allRows((a,b)=>u.db.from('profiles').select('username,full_name').order('created_at',{ascending:false}).order('id').range(a,b))])
+  return Response.json({p:p.map(x=>[x.name||'No name',x.id,STATUS[x.status]||x.status,x.logo_url||x.cover_url||'',0]),u:m.map(x=>[x.full_name||x.username,x.username])},{headers:{'cache-control':'private, no-store'}})}
