@@ -1,5 +1,5 @@
 // Addresses the website already uses. A new page cannot take one of these. tests/pages.test.mjs checks this list against the app folder.
-export const TAKEN=['admin','get-listed','advertise','alternatives','api','auth','awards','badge','badges','blog','boost','brand','categories','category','coming-soon','companies','company','compare','contact','dashboard','deals','faq','featured','fonts','forgot','founder','guides','help','launches','listings','login','magic','marketplace','n','newsletter','pay','pricing','product','products','r','rankings','register','reset','sitemaps','social','submit','tools','waitlist']
+export const TAKEN=['admin','get-listed','advertise','alternatives','api','auth','awards','badge','badges','blog','boost','brand','calculators','categories','category','coming-soon','companies','company','compare','contact','dashboard','deals','faq','featured','fonts','forgot','founder','guides','help','launches','listings','login','magic','marketplace','n','newsletter','pay','pricing','product','products','r','rankings','register','reset','sitemaps','social','submit','tools','waitlist']
 export type Built={slug:string,title:string,seo_title?:string,excerpt:string,body:string}
 // Pages that come with the website. Staff can change them in Admin > Pages. If that copy is deleted or hidden, this text shows again.
 export const BUILT:Built[]=[
